@@ -44,6 +44,15 @@ Horclean (`sites/horclean/`) est LA référence pour tous les futurs sites. Repr
 - **Méthode** : directions visuelles d'abord (règle ci-dessus), puis variantes de l'animation, puis le site ;
   montrer un aperçu (artifact) à chaque étape et ajuster petit à petit selon ses retours.
 
+## Règle optionnelle : 60-30-10 (couleurs) — SEULEMENT si l'utilisateur la demande
+
+Ne pas l'appliquer par défaut. Quand l'utilisateur dit « applique la règle 60-30-10 » (ou équivalent) :
+- **60 %** : couleur principale (le fond de la plupart des sections, souvent un neutre : blanc, crème, noir…) ;
+- **30 %** : couleur secondaire (blocs, cartes, bandeaux, une section sur deux, pied de page) ;
+- **10 %** : couleur d'accent, réservée à ce qui doit attirer l'œil (boutons d'action, prix, liens, petits détails).
+Montrer la répartition choisie (les 3 couleurs et où elles vont) avant de construire, et la respecter
+sur chaque écran (téléphone compris). Garder un bon contraste texte/fond.
+
 ## Skills installés
 
 - `design-taste-frontend` (taste-skill) : concevoir des sites qui ne font pas « générés par IA ».
