@@ -44,6 +44,16 @@ Horclean (`sites/horclean/`) est LA référence pour tous les futurs sites. Repr
 - **Méthode** : directions visuelles d'abord (règle ci-dessus), puis variantes de l'animation, puis le site ;
   montrer un aperçu (artifact) à chaque étape et ajuster petit à petit selon ses retours.
 
+## Directions visuelles : puiser dans TOUS les skills
+
+Quand l'utilisateur demande un nouveau site, les 5-6 directions visuelles doivent venir de sources
+différentes, et chaque vignette indique d'où elle vient, par exemple :
+- 1 ou 2 directions façon `design-taste-frontend` (taste-skill) ;
+- 1 ou 2 directions tirées de `ui-ux-pro-max` (lancer `--design-system` avec des mots-clés différents) ;
+- 1 direction inspirée d'un composant 21st.dev si la CLI est connectée ;
+- 1 direction dans l'esprit Horclean (le style préféré, voir ci-dessus).
+Toujours montrer ces démonstrations en aperçu (artifact) avant de construire.
+
 ## Règle optionnelle : 60-30-10 (couleurs) — SEULEMENT si l'utilisateur la demande
 
 Ne pas l'appliquer par défaut. Quand l'utilisateur dit « applique la règle 60-30-10 » (ou équivalent) :
@@ -57,6 +67,11 @@ sur chaque écran (téléphone compris). Garder un bon contraste texte/fond.
 
 - `design-taste-frontend` (taste-skill) : concevoir des sites qui ne font pas « générés par IA ».
 - `web-design-guidelines` (Vercel) : vérifier un site existant (accessibilité, formulaires, etc.).
+- `ui-ux-pro-max` (nextlevelbuilder) : catalogue de styles, palettes, polices, règles UX. Recherche locale :
+  `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<type de projet> <mots-clés>" --design-system`.
+- 21st.dev (pas un skill) : catalogue de composants React. CLI `@21st-dev/cli` (`21st search "…"`), demande
+  une connexion (`21st login` passe par le navigateur et ne marche pas depuis le cloud ; sinon variable
+  `TWENTYFIRST_TOKEN`). Composants React : à adapter en HTML simple, ou à utiliser comme inspiration.
 
 Problème connu de `design-taste-frontend` : `photos.mjs fetch` écrit des fichiers `.webp` dont l'en-tête
 RIFF a une taille à 0 ; Chrome ne les affiche pas. Après chaque téléchargement de photos, réparer
