@@ -55,6 +55,12 @@ différentes, et chaque vignette indique d'où elle vient, par exemple :
 - 1 direction dans l'esprit Horclean (le style préféré, voir ci-dessus).
 Toujours montrer ces démonstrations en aperçu (artifact) avant de construire.
 
+## Outils à proposer au bon moment (tous projets)
+
+- **Search Skill (ExplorIA Labs)** : vérifie si la réponse de l'IA de Google cite l'entreprise. À proposer
+  pour tout projet qui a déjà un site connu de Google, une fiche Google Business vérifiée et quelques avis.
+  Pas utile au lancement. Fait pour la France : à adapter pour la Suisse. Toujours le scanner avant install.
+
 ## Règle optionnelle : 60-30-10 (couleurs) — SEULEMENT si l'utilisateur la demande
 
 Ne pas l'appliquer par défaut. Quand l'utilisateur dit « applique la règle 60-30-10 » (ou équivalent) :
@@ -97,4 +103,8 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   Search Console : validé (fichier google*.html), sitemap.xml et robots.txt en ligne. SEO : titre, description, données structurées.
   À FAIRE : fiche Google Business créée mais NON vérifiée ; l'utilisateur doit faire la vidéo de vérification une fois à Genève
   avec son matériel (« Submit a Business Video »). Adresse à masquer (zone desservie : Genève). Ne pas utiliser la vérification par e-mail @horclean.pages.dev (impossible).
+  PLUS TARD (pas maintenant) : quand la fiche Google Business sera vérifiée et qu'il y aura quelques avis
+  clients, proposer le « Search Skill » d'ExplorIA Labs (vérifie si l'IA de Google cite l'entreprise, 12 points).
+  L'utilisateur a le fichier. Avant install : scanner (SkillSpector) + lire, puis l'adapter à la Suisse
+  (Google.ch, numéros suisses, annuaires suisses ; il est fait pour la France).
 - `sites/vitrabo/` : premier essai abandonné (même activité), gardé pour mémoire.
