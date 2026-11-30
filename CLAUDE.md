@@ -69,7 +69,10 @@ sur chaque écran (téléphone compris). Garder un bon contraste texte/fond.
 - `web-design-guidelines` (Vercel) : vérifier un site existant (accessibilité, formulaires, etc.).
 - `ui-ux-pro-max` (nextlevelbuilder) : catalogue de styles, palettes, polices, règles UX. Recherche locale :
   `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<type de projet> <mots-clés>" --design-system`.
-- 21st.dev (pas un skill) : catalogue de composants React. CLI `@21st-dev/cli` (`21st search "…"`), demande
+- `skill-inspector` (NVIDIA SkillSpector) : vérifier qu'un skill est sûr AVANT de l'installer. Le programme
+  `skillspector` n'est pas gardé entre les sessions : le réinstaller avec `pip install skillspector`, puis
+  `skillspector scan <dossier> --no-llm`. À utiliser sur chaque nouveau skill que l'utilisateur demande d'ajouter.
+- 21st.dev (pas un skill) : catalogue de composants React. CLI `@21st-dev/cli`, non gardé entre les sessions : l'utiliser avec `npx -y @21st-dev/cli search "…"`, demande
   une connexion (`21st login` passe par le navigateur et ne marche pas depuis le cloud ; sinon variable
   `TWENTYFIRST_TOKEN`). Composants React : à adapter en HTML simple, ou à utiliser comme inspiration.
 
