@@ -50,7 +50,8 @@ Quand l'utilisateur demande un nouveau site, les 5-6 directions visuelles doiven
 différentes, et chaque vignette indique d'où elle vient, par exemple :
 - 1 ou 2 directions façon `design-taste-frontend` (taste-skill) ;
 - 1 ou 2 directions tirées de `ui-ux-pro-max` (lancer `--design-system` avec des mots-clés différents) ;
-- 1 direction inspirée d'un composant 21st.dev si la CLI est connectée ;
+- 1 direction inspirée d'un composant 21st.dev SEULEMENT si la clé 21st.dev a été ajoutée (pas encore le cas :
+  l'utilisateur ne peut pas la fournir pour l'instant, ne pas la redemander sans qu'il le propose) ;
 - 1 direction dans l'esprit Horclean (le style préféré, voir ci-dessus).
 Toujours montrer ces démonstrations en aperçu (artifact) avant de construire.
 
