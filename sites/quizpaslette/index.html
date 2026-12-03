@@ -149,10 +149,10 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Listes toutes prêtes. Si on ajoute des cartes plus tard (v plus grand), elles s'ajoutent sans toucher aux autres.
-const BUNDLES=[{id:'anglais-australie',v:3,title:'anglais australie',
- fix:[["get by","se débrouiller, s'en sortir (avec peu d'argent)","s'en sortir de justesse"]],cards:[
- ["saving up","économiser"],["get by","s'en sortir de justesse"],["running up","accumuler (des dettes, une facture)"],
- ["take out","contracter (un prêt)"],["withdraw","retirer (de l'argent)"],["put down a deposit","verser un acompte"],["put down to","attribuer à, mettre sur le compte de"],
+const BUNDLES=[{id:'anglais-australie',v:4,title:'anglais australie',
+ fix:[["get by","se débrouiller, s'en sortir (avec peu d'argent)","s'en sortir de justesse"],["running up","accumuler (des dettes, une facture)","s'endetter"],["take out","contracter (un prêt)","retirer"],["withdraw","retirer (de l'argent)","retirer de l'argent"],["put down to","attribuer à, mettre sur le compte de","mettre sur le compte de"]],cards:[
+ ["saving up","économiser"],["get by","s'en sortir de justesse"],["running up","s'endetter"],
+ ["take out","retirer"],["withdraw","retirer de l'argent"],["put down a deposit","verser un acompte"],["put down to","mettre sur le compte de"],
  ["come down","diminuer"],["shopped around","comparer les prix"],["getting over","surmonter"],["pay back","rembourser"],["live on","vivre de"],
  ["paid off","se rembourser"],["cut back on","réduire, diminuer"],["wages","salaire"],["come down","diminuer"],
  ["getting over","venir à bout de"],["getting over","se remettre de (récupérer d'une maladie)"],
@@ -278,14 +278,29 @@ function listView(id,filter){
 }
 
 // ---------- Créer / modifier ----------
+// Deux formats : « mot - traduction » sur une ligne, ou (copie de Quizlet) le mot sur une ligne et la traduction sur la suivante.
+// Dans le 2e format, une ligne vide puis du texte = suite de la traduction précédente.
 function parseLines(txt){
   const seps=['\t',' – ',' — ',' - ',' | ',' = ',';'];
-  return txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(line=>{
-    const sep=seps.find(s=>line.includes(s));
-    if(!sep)return null;
-    const i=line.indexOf(sep);
-    return [line.slice(0,i).trim(),line.slice(i+sep.length).trim()];
-  }).filter(p=>p&&p[0]&&p[1]);
+  const lines=txt.replace(/\u00a0/g,' ').split(/\r?\n/).map(s=>s.trim());
+  const full=lines.filter(Boolean);
+  const withSep=full.filter(l=>seps.some(x=>l.includes(x))).length;
+  if(full.length&&withSep>=full.length*0.6){
+    return full.map(line=>{
+      const sep=seps.find(x=>line.includes(x));
+      if(!sep)return null;
+      const i=line.indexOf(sep);
+      return [line.slice(0,i).trim(),line.slice(i+sep.length).trim()];
+    }).filter(p=>p&&p[0]&&p[1]);
+  }
+  const out=[];let term=null,gap=false;
+  for(const line of lines){
+    if(!line){gap=true;continue}
+    if(gap&&term===null&&out.length){out[out.length-1][1]+=' — '+line;gap=false;continue}
+    gap=false;
+    if(term===null)term=line;else{out.push([term,line]);term=null}
+  }
+  return out;
 }
 function editor(id){
   const l=id?L(id):null;
@@ -296,7 +311,7 @@ function editor(id){
     <label for="title">Nom de la liste</label>
     <input type="text" id="title" value="${esc(l?l.title:'')}" placeholder="Ex. : anglais australie">
     <details ${l?'':'open'}><summary>Coller une liste entière</summary>
-      <p class="hint" style="margin:10px 0">Une carte par ligne : <b>mot anglais</b>, puis un tiret ou une tabulation, puis <b>le français</b>.<br>Exemple : <i>saving up - économiser</i><br>Depuis Quizlet (sur ordinateur) : ouvre ta liste, touche <b>…</b> puis <b>Exporter</b>, copie le texte et colle-le ici.</p>
+      <p class="hint" style="margin:10px 0">Deux façons d'écrire :<br>• une carte par ligne : <i>saving up - économiser</i><br>• ou le mot anglais sur une ligne, le français sur la ligne suivante.<br><b>Depuis Quizlet</b> : sur la page de ta liste, sélectionne les mots du premier au dernier, copie, puis colle ici.</p>
       <textarea id="paste" placeholder="saving up - économiser&#10;to give up - abandonner"></textarea>
       <button class="btn sm" style="margin-top:10px" data-paste>Ajouter ces cartes</button>
       <p class="hint" id="pmsg" role="status"></p>

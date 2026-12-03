@@ -111,12 +111,12 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   (Google.ch, numéros suisses, annuaires suisses ; il est fait pour la France).
 - `sites/quizpaslette/` : « quiz(pas)lette », appli web perso de révision (comme Quizlet, sans abonnement), style 1 « Ciel doux »
   (blanc et bleu, Sora). Un seul `index.html` + `manifest.webmanifest`, `sw.js`, icônes (installable sur l'écran d'accueil).
-  Listes de cartes (anglais / français), import en collant une liste (« mot - traduction » ou tabulation, export Quizlet).
+  Listes de cartes (anglais / français), import en collant une liste (« mot - traduction », tabulation, ou copie de la page Quizlet : mot et traduction sur deux lignes).
   Mode Cartes : glisser à droite = je sais, à gauche = à revoir ; séries de 10 ; les « à revoir » reviennent au début
   de la série suivante. Mode Apprendre : séries de 10, choix multiple puis à écrire ; une erreur revient à la série suivante.
   Mode Test : 20 questions mélangées, note + erreurs. Ordre toujours aléatoire. Boutons « J'avais raison » et
   « Compter comme faux ». Données gardées dans le navigateur (localStorage), pas de compte.
   En ligne : https://quizpaslette.pages.dev (projet Cloudflare « quizpaslette » ; l'ancien « mes-cartes » redirige), publication auto par
   `.github/workflows/quizpaslette.yml` à chaque push sur la branche claude/brave-curie-85njxm touchant `sites/quizpaslette/`.
-  Liste « anglais australie » intégrée (BUNDLES dans index.html, 39 cartes, complète ; traductions des 6 derniers mots proposées par Claude, à confirmer). Pour ajouter des cartes : les mettre dans BUNDLES et augmenter v.
+  Liste « anglais australie » intégrée (BUNDLES dans index.html, 39 cartes, complète, traductions de l'utilisateur). Pour ajouter des cartes : les mettre dans BUNDLES et augmenter v.
 - `sites/vitrabo/` : premier essai abandonné (même activité), gardé pour mémoire.
