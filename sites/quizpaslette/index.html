@@ -206,8 +206,15 @@ input.good{border-color:var(--ok);background:var(--okbg)}
 .sd{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;border:2px solid #fff;background:#c5cedb}
 .sd.ok{background:var(--ok)}.sd.wait{background:#f2994a}.sd.ko{background:var(--ko)}
 .gl{margin-top:22px}.gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.err{margin-top:10px;color:var(--ko)}
-.lang{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 14px -6px rgba(19,35,58,.25);font-size:13px}
-.lang b{padding:7px 9px;border-radius:999px;color:var(--mute);font-weight:700}.lang b.on{background:var(--blue);color:#fff}
+.sheet-bg{position:fixed;inset:0;background:rgba(19,35,58,.4);z-index:9;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.sheet-bg.still,.sheet-bg.still .sheet{animation:none}.sheet-bg.out{opacity:0;transition:opacity .2s}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.sheet .who{display:flex;gap:14px;align-items:center;margin-bottom:6px}.sheet .who b{font-size:17px}
+.ic.av.big{width:52px;height:52px;font-size:20px;background:#e6eefc}
+.sheet .lab{font-size:13px;color:var(--mute);margin:18px 0 8px}
+.seg{display:flex;background:#eef3fb;border-radius:999px;padding:4px}.seg button{flex:1;padding:11px;border-radius:999px;font-weight:600;color:var(--mute)}.seg button.on{background:var(--blue);color:#fff}
+.sheet .btn{margin-top:0}
 .ex{display:block;margin-top:6px;font-size:.88em;color:var(--mute);font-style:italic;font-weight:400}
 .ex::before{content:"Ex. : "}html[lang=en] .ex::before{content:"e.g. "}
 .face .ex{font-size:16px;margin-top:14px}.fb .ex{margin-top:8px}
@@ -294,6 +301,7 @@ const I={
  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
  logo:'<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0654EA"/><circle cx="50" cy="49" r="25" fill="none" stroke="#fff" stroke-width="12.6"/><path d="M52 61L76 82" stroke="#fff" stroke-width="12"/></svg>',
  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><path d="M14 17l2 2 4-4" stroke-linecap="round"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
 
@@ -337,7 +345,7 @@ function home(){
   const last=L(S.last)||S.lists[0];
   const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="qm">${I.logo}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${nCards(n)} · ${nMast(learned(l))} · ${nProg(inProg(l))}</span></span></button>`};
   show(`<div>
-    <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><span style="display:flex;gap:10px;align-items:center"><button class="lang" data-lang aria-label="${T('Langue de l\'appli : français. Passer en anglais','App language: English. Switch to French')}"><b class="${LANG==='fr'?'on':''}">FR</b><b class="${LANG==='en'?'on':''}">EN</b></button>${user?`<button class="ic fill av" data-acc aria-label="${T('Mon compte','My account')}">${user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((user.displayName||user.email||'?')[0].toUpperCase())}<i class="sd ${syncState}"></i></button>`:''}<button class="ic fill" data-new aria-label="${T('Nouvelle liste','New list')}">${I.plus}</button></span></div>
+    <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><span style="display:flex;gap:10px;align-items:center">${user?`<button class="ic fill av" data-acc aria-label="${T('Mon compte et langue','My account and language')}">${user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((user.displayName||user.email||'?')[0].toUpperCase())}<i class="sd ${syncState}"></i></button>`:`<button class="ic fill" data-acc aria-label="${T('Réglages : langue et compte','Settings: language and account')}">${I.gear}</button>`}<button class="ic fill" data-new aria-label="${T('Nouvelle liste','New list')}">${I.plus}</button></span></div>
     ${last?`<h2 style="margin-top:10px">${T('Reprends où tu en étais','Pick up where you left off')}</h2>
     <div class="box"><p style="font-size:20px;font-weight:600;overflow-wrap:anywhere">${esc(last.title)}</p>
       <div style="margin:22px 0 10px">${bar2(last)}</div>
@@ -346,12 +354,9 @@ function home(){
     <h2>${T('Mes listes','My lists')}</h2>${S.lists.map(listRow).join('')}`
     :`<div class="empty"><span class="qm big-q">${I.logo}</span><p style="font-size:19px;font-weight:600">${T('Aucune liste pour l\'instant','No lists yet')}</p><p class="mute" style="margin:8px 0 22px">${T('Crée ta première liste de cartes.','Create your first list of cards.')}</p></div>`}
     <button class="btn ghost" style="margin-top:12px" data-new>+ ${T('Nouvelle liste','New list')}</button>
-    ${user?'':`<div class="box gl"><p style="font-weight:600">${T('Tes listes sur tous tes appareils','Your lists on all your devices')}</p><p class="mute small" style="margin:6px 0 16px">${T('Connecte-toi pour garder tes listes et ta progression sur ton téléphone et ton ordinateur.','Sign in to keep your lists and progress on your phone and your computer.')}</p><button class="btn ghost gbtn" data-login>${G}<span>${T('Se connecter avec Google','Sign in with Google')}</span></button><p class="mute small err" hidden></p></div>`}
   </div>`);
   atHome=true;
-  on('[data-login]',login);
-  on('[data-lang]',()=>{LANG=LANG==='fr'?'en':'fr';localStorage.setItem('qpl-lang',LANG);document.documentElement.lang=LANG;home()});
-  on('[data-acc]',account);
+  on('[data-acc]',settings);
   on('[data-new]',()=>editor(null));
   on('[data-open]',e=>listView(e.currentTarget.dataset.open));
   on('[data-go]',e=>learn(e.currentTarget.dataset.go));
@@ -817,7 +822,7 @@ function loadFB(){
     Au.onAuthStateChanged(o.auth,u=>{user=u;localStorage.setItem(AKEY,u?'1':'');
       if(unsub){unsub();unsub=null}
       if(u)startSync(o,u);else{syncState='';}
-      if(atHome)home()});
+      if(atHome)home();if(document.querySelector('.sheet-bg')){document.querySelector('.sheet-bg').remove();settings(true)}});
     return o}).catch(e=>{fb=null;throw e});
   return fb;
 }
@@ -839,7 +844,10 @@ function merge(R){
   const pick=x=>JSON.stringify({lists:x.lists||[],del:x.del||{}});
   return pick(S)!==pick(R);
 }
-function setSync(st){syncState=st;const d=document.querySelector('.av .sd');if(d)d.className='sd '+st}
+const syncTxt=()=>({ok:T('Synchronisé ✓','Synced ✓'),wait:T('Synchronisation…','Syncing…'),ko:T('Pas synchronisé. Ça repartira tout seul.','Not synced. It will resume by itself.')}[syncState]||'');
+const syncCol=()=>syncState==='ko'?'var(--ko)':syncState==='wait'?'#c9731f':'var(--ok)';
+function setSync(st){syncState=st;const d=document.querySelector('.av .sd');if(d)d.className='sd '+st;
+  const t=document.getElementById('syncst');if(t){t.textContent=syncTxt();t.style.color=syncCol()}}
 function push(o,u){
   setSync('wait');if(pushT)return;
   pushT=setTimeout(()=>{pushT=null;o.F.setDoc(o.F.doc(o.db,'users',u.uid),{data:JSON.stringify(S),at:Date.now()})
@@ -858,23 +866,36 @@ function startSync(o,u){
   onSaved=()=>{if(user)push(o,user)};
 }
 async function login(e){
-  const btn=e.currentTarget,err=document.querySelector('.gl .err');btn.disabled=true;
+  const btn=e.currentTarget,err=document.querySelector('.sheet .err');btn.disabled=true;
   try{const o=await loadFB();const p=new o.Au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     try{await o.Au.signInWithPopup(o.auth,p)}
     catch(x){if(/popup-blocked|operation-not-supported/.test(x.code||''))await o.Au.signInWithRedirect(o.auth,p);else if(!/popup-closed|cancelled-popup/.test(x.code||''))throw x}}
   catch(x){err.hidden=false;err.textContent=navigator.onLine?T('La connexion n\'a pas marché. Réessaie.','Sign-in didn\'t work. Try again.'):T('Pas d\'internet : réessaie quand tu seras connecté.','No internet: try again when you\'re online.');console.warn(x)}
   btn.disabled=false;
 }
-function account(){
-  const st={ok:T('Synchronisé ✓','Synced ✓'),wait:T('Synchronisation…','Syncing…'),ko:T('Pas synchronisé (pas d\'internet ?). Ça repartira tout seul.','Not synced (no internet?). It will resume by itself.')}[syncState]||'';
-  const d=document.createElement('div');d.className='dlg';
-  d.innerHTML=`<div class="box"><p style="font-size:17px;font-weight:600">${esc(user.displayName||T('Mon compte','My account'))}</p><p class="mute small">${esc(user.email||'')}</p>
-    <p style="margin:14px 0 4px;color:${syncState==='ko'?'var(--ko)':'var(--ok)'};font-weight:600">${st}</p>
-    <p class="mute small">${T('Tes listes et ta progression sont gardées en ligne et arrivent sur tes autres appareils.','Your lists and progress are saved online and appear on your other devices.')}</p>
-    <div class="acts"><button class="btn ghost sm" data-out>${T('Se déconnecter','Sign out')}</button><button class="btn sm" data-n>OK</button></div></div>`;
+// Panneau du bas : langue de l'appli + compte Google.
+function settings(quiet){
+  const d=document.createElement('div');d.className='sheet-bg'+(quiet?' still':'');
+  d.innerHTML=`<div class="sheet" role="dialog" aria-label="${T('Réglages','Settings')}">
+    ${user?`<div class="who"><span class="ic av big">${user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((user.displayName||user.email||'?')[0].toUpperCase())}</span>
+      <div><b>${esc(user.displayName||T('Mon compte','My account'))}</b><p class="small" id="syncst" style="font-weight:600;color:${syncCol()}">${syncTxt()}</p><p class="mute small">${esc(user.email||'')}</p></div></div>`:''}
+    <p class="lab">${T('Langue de l\'appli','App language')}</p>
+    <div class="seg"><button data-l="fr" class="${LANG==='fr'?'on':''}">Français</button><button data-l="en" class="${LANG==='en'?'on':''}">English</button></div>
+    <p class="lab">${T('Compte Google','Google account')}</p>
+    ${user?`<button class="btn ghost" data-out>${T('Se déconnecter','Sign out')}</button>`
+      :`<p class="mute small" style="margin-bottom:12px">${T('Connecte-toi pour garder tes listes et ta progression sur ton téléphone et ton ordinateur.','Sign in to keep your lists and progress on your phone and your computer.')}</p>
+      <button class="btn ghost gbtn" data-login>${G}<span>${T('Se connecter avec Google','Sign in with Google')}</span></button><p class="small err" hidden></p>`}
+  </div>`;
   document.body.append(d);
-  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-n]'))d.remove();
-    if(e.target.closest('[data-out]')){d.remove();clearTimeout(pushT);pushT=null;onSaved=null;fb.then(o=>o.Au.signOut(o.auth))}});
+  const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),200)};
+  d.addEventListener('click',e=>{
+    if(e.target===d)close();
+    const lb=e.target.closest('[data-l]');
+    if(lb&&lb.dataset.l!==LANG){LANG=lb.dataset.l;localStorage.setItem('qpl-lang',LANG);document.documentElement.lang=LANG;d.remove();if(atHome)home();settings(true)}
+    if(e.target.closest('[data-out]')){close();clearTimeout(pushT);pushT=null;onSaved=null;fb.then(o=>o.Au.signOut(o.auth))}
+  });
+  d.querySelector('[data-login]')?.addEventListener('click',login);
+  const esck=e=>{if(e.key==='Escape'){close();removeEventListener('keydown',esck)}};addEventListener('keydown',esck);
 }
 const G='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
