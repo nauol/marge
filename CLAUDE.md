@@ -9,6 +9,16 @@ Ce dépôt sert à deux choses :
 - Toujours répondre en français.
 - L'utilisateur découvre Claude Code et la création de sites : expliquer simplement, sans jargon inutile.
 
+## Règle TRÈS IMPORTANTE : la seule adresse e-mail publique
+
+Si une adresse e-mail doit un jour être visible publiquement (site, carte, flyer, fiche Google, mentions,
+signature, document partagé…), ce doit être UNIQUEMENT : **elouan17michel@gmail.com**
+- Jamais une autre adresse, en particulier jamais l'adresse du compte Claude/claude.ai de l'utilisateur
+  ni une adresse perso. Utiliser une autre adresse en public serait grave.
+- Avant chaque publication contenant un e-mail, vérifier que c'est exactement celle-ci (pas de variante
+  avec « + », pas d'autre domaine). En cas de doute, demander.
+- Les adresses non publiques (comptes de services, réception cachée du formulaire, Google) ne sont pas concernées.
+
 ## Règle obligatoire : proposer des directions visuelles AVANT de créer un site
 
 Avant d'écrire la moindre page d'un nouveau site, toujours :
