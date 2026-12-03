@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#eaf3ff">
 <meta name="description" content="Révise tes listes de mots avec des cartes, des questions et des tests.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="quiz(pas)lette">
@@ -81,7 +82,8 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .tog.on{background:var(--blue2);color:var(--blue)}
 .tog svg{width:18px;height:18px}
 /* En-tête et page d'une liste */
-.logo{font-weight:700;font-size:24px;color:var(--blue);letter-spacing:-.02em;padding:0;cursor:pointer}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:24px;color:var(--blue);letter-spacing:-.02em;padding:0;cursor:pointer}
+.logo .mark{width:34px;height:34px;flex:none}
 .top{display:flex;align-items:center;gap:8px;margin:0 0 18px}
 .top .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px}.top .btn svg{width:18px;height:18px}
 .trow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
@@ -244,6 +246,7 @@ const I={
  full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+ logo:'<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0654EA"/><circle cx="50" cy="49" r="25" fill="none" stroke="#fff" stroke-width="12.6"/><path d="M52 61L76 82" stroke="#fff" stroke-width="12"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
 
@@ -265,7 +268,7 @@ function home(){
   const last=L(S.last)||S.lists[0];
   const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="thumb">${I.cards}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${p} % appris</span></span></button>`};
   show(`<div>
-    <div class="bar"><span class="logo">quiz(pas)lette</span><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
+    <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
     ${last?`<h2 style="margin-top:10px">Reprends où tu en étais</h2>
     <div class="box"><p style="font-size:20px;font-weight:600;overflow-wrap:anywhere">${esc(last.title)}</p>
       <div class="prog" style="margin:22px 0 10px"><b style="width:${last.cards.length?learned(last)/last.cards.length*100:0}%"></b></div>
@@ -293,7 +296,7 @@ function listView(id,filter){
   const st=STATUS.find(x=>x.k===filter);
   const shown=st?l.cards.filter(st.f):l.cards;
   show(`<div>
-    <header class="top"><button class="ic" data-back aria-label="Retour à l'accueil">${I.back}</button><button class="logo" data-back>quiz(pas)lette</button><span style="flex:1"></span><button class="btn sm" data-new>${I.plus}<span>Créer</span></button></header>
+    <header class="top"><button class="ic" data-back aria-label="Retour à l'accueil">${I.back}</button><button class="logo" data-back>${I.logo}quiz(pas)lette</button><span style="flex:1"></span><button class="btn sm" data-new>${I.plus}<span>Créer</span></button></header>
     <div class="trow"><div><h1 class="lt">${esc(l.title)}</h1><p class="mute" style="margin-top:6px">${plural(n,'carte')} · ${a} apprise${a>1?'s':''}</p></div>
       <div class="tacts"><button class="ic soft" data-edit aria-label="Modifier la liste">${I.edit}</button></div></div>
     <div class="modes">

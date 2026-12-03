@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Préparer les fichiers publics
-        run: mkdir dist && cd sites/quizpaslette && cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png ../../dist/
+        run: mkdir dist && cd sites/quizpaslette && cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png logo.svg ../../dist/
       - name: Envoyer sur Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
