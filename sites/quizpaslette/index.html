@@ -42,6 +42,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .btn.sm{display:inline-block;width:auto;padding:10px 18px;font-size:15px}
 .box{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 10px 30px -18px rgba(19,35,58,.3)}
 .prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog.two{display:flex}.prog.two b{border-radius:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}.dot.g{background:var(--ok)}.dot.o{background:#f2994a}
 .prog b{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
 .row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:#fff;border:1.5px solid var(--line);width:100%;text-align:left;margin-bottom:10px}
 .row:hover{border-color:var(--blue)}
@@ -149,6 +151,8 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .nav .big-no{color:var(--ko)}.nav .big-yes{color:var(--ok)}
 .nav .big-no svg,.nav .big-yes svg{width:28px;height:28px}
 .sum em.ko{color:var(--ko)}
+.sum .sr{align-items:center}.sum .tw{display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.sum .tw b{font-weight:600}
+.sum em{text-align:right}.sum em small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
 .score{font-size:64px;line-height:1;font-weight:700;color:var(--blue);margin:6px 0 0}
 /* Apprendre */
 .lp{display:flex;align-items:center;gap:10px;flex:1}
@@ -165,6 +169,8 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .n{background:var(--ok);color:#fff}
 .opt.ko{border-color:var(--ko);background:var(--kobg)}.opt.ko .n{background:var(--ko);color:#fff}
 .opt:disabled{cursor:default}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input.good{border-color:var(--ok);background:var(--okbg)}
 .link{color:var(--blue);font-weight:600;padding:12px 4px}
 .fb{border-radius:18px;padding:16px 18px;margin-top:14px;font-size:16px}
 .fb.ok{background:var(--okbg);color:var(--ok)}.fb.ko{background:var(--kobg);color:var(--ko)}
@@ -226,6 +232,9 @@ if(S.last&&!S.lists.find(l=>l.id===S.last))S.last=S.lists[0]?.id||null;
 save();
 const L=id=>S.lists.find(l=>l.id===id);
 const learned=l=>l.cards.filter(c=>c.s>=2).length;
+const inProg=l=>l.cards.filter(c=>c.s===1||(!c.s&&c.m)).length;
+const bar2=l=>{const n=l.cards.length||1;return `<div class="prog two"><b style="width:${learned(l)/n*100}%;background:var(--ok)"></b><b style="width:${inProg(l)/n*100}%;background:#f2994a"></b></div>`};
+const progText=l=>`<span class="dot g"></span>${learned(l)} maîtrisée${learned(l)>1?'s':''} · <span class="dot o"></span>${inProg(l)} en cours · sur ${l.cards.length}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
@@ -268,13 +277,13 @@ function confirmBox(text,okLabel,fn){
 // ---------- Accueil ----------
 function home(){
   const last=L(S.last)||S.lists[0];
-  const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="qm">${I.logo}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${p} % appris</span></span></button>`};
+  const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="qm">${I.logo}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${learned(l)} maîtrisée${learned(l)>1?'s':''} · ${inProg(l)} en cours</span></span></button>`};
   show(`<div>
     <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
     ${last?`<h2 style="margin-top:10px">Reprends où tu en étais</h2>
     <div class="box"><p style="font-size:20px;font-weight:600;overflow-wrap:anywhere">${esc(last.title)}</p>
-      <div class="prog" style="margin:22px 0 10px"><b style="width:${last.cards.length?learned(last)/last.cards.length*100:0}%"></b></div>
-      <p class="mute">Cartes apprises : ${learned(last)}/${last.cards.length}</p>
+      <div style="margin:22px 0 10px">${bar2(last)}</div>
+      <p class="mute small">${progText(last)}</p>
       <button class="btn" style="margin-top:22px" data-go="${last.id}">Continuer</button></div>
     <h2>Mes listes</h2>${S.lists.map(listRow).join('')}`
     :`<div class="empty"><span class="qm big-q">${I.logo}</span><p style="font-size:19px;font-weight:600">Aucune liste pour l'instant</p><p class="mute" style="margin:8px 0 22px">Crée ta première liste de cartes.</p></div>`}
@@ -299,7 +308,7 @@ function listView(id,filter){
   const shown=st?l.cards.filter(st.f):l.cards;
   show(`<div>
     <header class="top"><button class="ic" data-back aria-label="Retour à l'accueil">${I.back}</button><button class="logo" data-back>${I.logo}quiz(pas)lette</button><span style="flex:1"></span><button class="btn sm" data-new>${I.plus}<span>Créer</span></button></header>
-    <div class="trow"><div><h1 class="lt">${esc(l.title)}</h1><p class="mute" style="margin-top:6px">${plural(n,'carte')} · ${a} apprise${a>1?'s':''}</p></div>
+    <div class="trow"><div><h1 class="lt">${esc(l.title)}</h1><p class="mute" style="margin-top:6px">${plural(n,'carte')}</p><p class="mute small" style="margin-top:4px">${progText(l)}</p></div>
       <div class="tacts"><button class="ic soft" data-edit aria-label="Modifier la liste">${I.edit}</button></div></div>
     <div class="modes">
       <button class="mode" data-flash ${n?'':'disabled'}>${I.cards}Cartes</button>
@@ -489,7 +498,7 @@ function flash(id){
         <div><span>Je sais</span><em>${yes}</em></div>
         <div><span>À revoir</span><em class="ko">${no}</em></div>
       </div>
-      ${no?`<p class="mute small">Les ${plural(no,'carte')} à revoir reviennent au début de la prochaine série.</p>`:''}
+      ${no?`<p class="mute small">${no>1?`Les ${no} cartes à revoir reviennent`:'La carte à revoir revient'} au début de la prochaine série.</p>`:''}
       <div style="flex:1"></div>
       <button class="btn" data-more>Série suivante</button>
       <button class="btn ghost" style="margin-top:10px" data-back>Arrêter pour l'instant</button>
@@ -565,10 +574,16 @@ function question(l,c,type,head,done,close){
       fb.innerHTML=kind==='ok'?`<div class="fb ok"><b>Parfait !</b>Bonne réponse : <span class="ans">${esc(A)}</span></div>`:`<div class="fb ok"><b>Presque parfait !</b>Ta réponse : ${esc(val)}<br>On l'écrit : <span class="ans">${esc(A)}</span></div>`;
       acts.innerHTML='<button type="button" class="link" style="color:var(--ko)" data-wrong>Compter comme faux</button><button type="button" class="btn sm" data-next>Continuer</button>';
       on('[data-next]',()=>done(true));on('[data-wrong]',()=>done(false));app.querySelector('[data-next]').focus();return}
-    fb.innerHTML=`<div class="fb ko"><b>${val?'Pas encore…':'Pas grave, la voici :'}</b>${val?`Ta réponse : ${esc(val)}<br>`:''}Bonne réponse : <span class="ans">${esc(A)}</span></div>`;
-    acts.innerHTML=`${val?'<button type="button" class="link" data-right>J\'avais raison</button>':'<span></span>'}<button type="button" class="btn sm" data-next>Continuer</button>`;
-    on('[data-next]',()=>done(false));on('[data-right]',()=>done(true));
-    app.querySelector('[data-next]').focus();
+    fb.innerHTML=`<div class="fb ko"><b>${val?'Pas encore…':'Pas grave, la voici :'}</b>${val?`Ta réponse : ${esc(val)}<br>`:''}Bonne réponse : <span class="ans">${esc(A)}</span></div>
+      <label for="copy" class="kind" style="display:block;margin:16px 0 8px">Recopie la bonne réponse pour continuer</label>
+      <input type="text" id="copy" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Recopie : ${esc(A)}">`;
+    acts.innerHTML=`${val?'<button type="button" class="link" data-right>J\'avais raison</button>':'<span></span>'}<button type="button" class="btn sm" data-next disabled>Continuer</button>`;
+    const cp=document.getElementById('copy'),nx=app.querySelector('[data-next]');
+    const okCopy=()=>check(cp.value,A)!=='ko';
+    cp.addEventListener('input',()=>{const g=okCopy();nx.disabled=!g;cp.classList.toggle('good',g)});
+    cp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(okCopy())done(false)}});
+    on('[data-next]',()=>{if(okCopy())done(false)});on('[data-right]',()=>done(true));
+    cp.focus();
   };
   document.getElementById('wf').addEventListener('submit',e=>{e.preventDefault();if(locked)return;const v=inp.value.trim();if(!v){inp.focus();return}res(check(v,A),v)});
   on('[data-idk]',()=>{if(!locked)res('ko','')});on('[data-back]',close);
@@ -582,12 +597,12 @@ function learn(id){
   const start=()=>{
     const todo=l.cards.filter(c=>c.s<2);
     if(!todo.length)return done();
-    round=[...shuffle(todo.filter(c=>c.m)),...shuffle(todo.filter(c=>!c.m))].slice(0,SERIES);
+    round=[...shuffle(todo.filter(c=>c.m)),...shuffle(todo.filter(c=>!c.m&&c.s===1)),...shuffle(todo.filter(c=>!c.m&&!c.s))].slice(0,SERIES);
     queue=round.slice();res={};next();
   };
   const top=()=>{const n=l.cards.length,a=learned(l),pos=round.length-queue.length;return `<div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button>
-    <div class="lp"><span class="pill a" title="Cartes apprises">${a}</span><div class="prog"><b style="width:${n?a/n*100:0}%;background:var(--ok)"></b></div><span class="pill b" title="Total">${n}</span></div></div>
-    <p class="mute small" style="text-align:center;margin-top:-4px">Question ${pos} sur ${round.length}</p>`};
+    <div class="lp">${bar2(l)}</div></div>
+    <p class="mute small" style="text-align:center;margin-top:-4px">${progText(l)}<br>Question ${pos} sur ${round.length}</p>`};
   const next=()=>{
     if(!queue.length)return summary();
     const c=queue.shift();
@@ -598,11 +613,12 @@ function learn(id){
   };
   const summary=()=>{
     if(l.cards.every(c=>c.s>=2))return done();
-    const a=learned(l),n=l.cards.length,ko=round.filter(c=>res[c.id]==='ko').length;
+    const ko=round.filter(c=>res[c.id]==='ko').length,good=round.length-ko;
     show(`<div style="display:flex;flex-direction:column;flex:1"><div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button></div>
-      <h1>Bien joué !</h1><p class="mute" style="margin-top:8px">Tu as appris ${a} carte${a>1?'s':''} sur ${n}. Voici cette série :</p>
-      <div class="sum">${round.map(c=>`<div><span style="overflow-wrap:anywhere">${esc(c.t)}</span>${res[c.id]==='ko'?'<em class="ko">À revoir</em>':c.s>=2?'<em>Apprise ✓</em>':'<em class="mid">À écrire ensuite</em>'}</div>`).join('')}</div>
-      ${ko?`<p class="mute small">Les ${plural(ko,'carte')} « à revoir » reviennent au début de la prochaine série.</p>`:''}
+      <h1>Bien joué !</h1><p style="margin-top:8px;font-weight:600">Cette série : ${good} réussie${good>1?'s':''}, ${ko} à revoir.</p>
+      <div style="margin:14px 0 6px">${bar2(l)}</div><p class="mute small">${progText(l)}</p>
+      <div class="sum">${round.map(c=>`<div class="sr"><span class="tw"><b>${esc(c.t)}</b><span class="mute">${esc(c.d)}</span></span>${res[c.id]==='ko'?'<em class="ko">À revoir</em>':c.s>=2?'<em>Maîtrisée ✓</em>':'<em class="mid">Réussie au choix ✓<small>À écrire ensuite</small></em>'}</div>`).join('')}</div>
+      ${ko?`<p class="mute small">${ko>1?`Les ${ko} cartes « à revoir » reviennent`:'La carte « à revoir » revient'} au début de la prochaine série.</p>`:''}
       <div style="flex:1"></div>
       <button class="btn" style="margin-top:16px" data-more>Série suivante</button>
       <button class="btn ghost" style="margin-top:10px" data-back>Arrêter pour l'instant</button>
