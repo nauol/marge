@@ -138,7 +138,9 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Listes toutes prêtes. Si on ajoute des cartes plus tard (v plus grand), elles s'ajoutent sans toucher aux autres.
-const BUNDLES=[{id:'anglais-australie',v:1,title:'anglais australie',cards:[
+const BUNDLES=[{id:'anglais-australie',v:2,title:'anglais australie',cards:[
+ ["saving up","économiser"],["get by","se débrouiller, s'en sortir (avec peu d'argent)"],["running up","accumuler (des dettes, une facture)"],
+ ["take out","contracter (un prêt)"],["withdraw","retirer (de l'argent)"],["put down a deposit","verser un acompte"],["put down to","attribuer à, mettre sur le compte de"],
  ["come down","diminuer"],["shopped around","comparer les prix"],["getting over","surmonter"],["pay back","rembourser"],["live on","vivre de"],
  ["paid off","se rembourser"],["cut back on","réduire, diminuer"],["wages","salaire"],["come down","diminuer"],
  ["getting over","venir à bout de"],["getting over","se remettre de (récupérer d'une maladie)"],

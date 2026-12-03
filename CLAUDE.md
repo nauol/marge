@@ -118,5 +118,5 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   « Compter comme faux ». Données gardées dans le navigateur (localStorage), pas de compte.
   En ligne : https://quizpaslette.pages.dev (projet Cloudflare « quizpaslette » ; l'ancien « mes-cartes » redirige), publication auto par
   `.github/workflows/quizpaslette.yml` à chaque push sur la branche claude/brave-curie-85njxm touchant `sites/quizpaslette/`.
-  Liste « anglais australie » intégrée (BUNDLES dans index.html, 32 cartes lues sur captures ; il en manque ~7, dont « saving up »). Pour ajouter des cartes : les mettre dans BUNDLES et augmenter v.
+  Liste « anglais australie » intégrée (BUNDLES dans index.html, 39 cartes, complète ; traductions des 6 derniers mots proposées par Claude, à confirmer). Pour ajouter des cartes : les mettre dans BUNDLES et augmenter v.
 - `sites/vitrabo/` : premier essai abandonné (même activité), gardé pour mémoire.
