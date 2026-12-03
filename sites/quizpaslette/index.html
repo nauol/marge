@@ -124,6 +124,8 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .pastebox:focus-within{border-color:var(--blue)}
 .sendbtn{background:var(--blue2);color:var(--blue);width:44px;height:44px}
 .ebottom .hint{margin:0 4px 10px}
+.qm{display:grid;place-items:center;flex:none}.qm .mark{width:52px;height:52px}
+.big-q{margin:0 auto 14px}.big-q .mark{width:84px;height:84px}
 /* Progression */
 .stats{display:grid;gap:10px}
 .stat{display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 6px 18px -12px rgba(19,35,58,.35);text-align:left;border:2px solid transparent}
@@ -266,7 +268,7 @@ function confirmBox(text,okLabel,fn){
 // ---------- Accueil ----------
 function home(){
   const last=L(S.last)||S.lists[0];
-  const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="thumb">${I.cards}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${p} % appris</span></span></button>`};
+  const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="qm">${I.logo}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${p} % appris</span></span></button>`};
   show(`<div>
     <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
     ${last?`<h2 style="margin-top:10px">Reprends où tu en étais</h2>
@@ -275,7 +277,7 @@ function home(){
       <p class="mute">Cartes apprises : ${learned(last)}/${last.cards.length}</p>
       <button class="btn" style="margin-top:22px" data-go="${last.id}">Continuer</button></div>
     <h2>Mes listes</h2>${S.lists.map(listRow).join('')}`
-    :`<div class="empty"><span class="thumb" style="margin:0 auto 14px;width:72px;height:72px;border-radius:20px">${I.cards}</span><p style="font-size:19px;font-weight:600">Aucune liste pour l'instant</p><p class="mute" style="margin:8px 0 22px">Crée ta première liste de cartes.</p></div>`}
+    :`<div class="empty"><span class="qm big-q">${I.logo}</span><p style="font-size:19px;font-weight:600">Aucune liste pour l'instant</p><p class="mute" style="margin:8px 0 22px">Crée ta première liste de cartes.</p></div>`}
     <button class="btn ghost" style="margin-top:12px" data-new>+ Nouvelle liste</button>
   </div>`);
   on('[data-new]',()=>editor(null));
@@ -496,7 +498,7 @@ function flash(id){
   };
   const allKnown=()=>{
     show(`<div style="display:flex;flex-direction:column;flex:1;justify-content:center;text-align:center;gap:10px">
-      <p class="big">🎉</p><h1>Tu connais toutes les cartes !</h1>
+      <span class="qm big-q">${I.logo}</span><h1>Tu connais toutes les cartes !</h1>
       <p class="mute">Passe au mode Apprendre ou au Test pour vérifier.</p>
       <button class="btn" style="margin-top:24px" data-again>Recommencer les cartes</button>
       <button class="btn ghost" data-back>Retour à la liste</button>
@@ -609,7 +611,7 @@ function learn(id){
   };
   const done=()=>{
     show(`<div style="display:flex;flex-direction:column;flex:1;justify-content:center;text-align:center;gap:10px">
-      <p class="big">🎉</p><h1>Tout est appris !</h1>
+      <span class="qm big-q">${I.logo}</span><h1>Tout est appris !</h1>
       <p class="mute">Tu connais les ${plural(l.cards.length,'carte')} de « ${esc(l.title)} ».</p>
       <button class="btn" style="margin-top:24px" data-test>Faire un test</button>
       <button class="btn ghost" data-again>Recommencer à zéro</button>
