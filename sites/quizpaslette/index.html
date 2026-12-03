@@ -130,14 +130,14 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .qm{display:grid;place-items:center;flex:none}.qm .mark{width:52px;height:52px}
 .big-q{margin:0 auto 14px}.big-q .mark{width:84px;height:84px}
 /* Associer */
-.mt{display:flex;flex-direction:column;flex:1}
+.mt{display:flex;flex-direction:column;height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:480px}
 .chrono{font-weight:700;font-size:20px;color:var(--mute);font-variant-numeric:tabular-nums;flex:1;text-align:center}
 .pen{width:46px;color:var(--ko);font-weight:700;opacity:0}.pen.show{animation:pen .9s ease-out}
 @keyframes pen{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;grid-auto-rows:minmax(110px,1fr)}
-@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr)}}
-.tile{background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:8px;font-size:21px;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;overflow-wrap:anywhere;transition:border-color .12s,background .12s,opacity .25s,transform .25s}
-.tile.m{font-size:17px}.tile.s{font-size:14px}.tile.xs{font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:10px;flex:1;min-height:0}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
+.tile{min-height:0;background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:8px;font-size:21px;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none;transition:border-color .12s,background .12s,opacity .25s,transform .25s}
+.tile span{display:block;max-width:100%}
 .tile.sel{border-color:var(--blue);background:var(--blue2)}
 .tile.good{border-color:var(--ok);background:var(--okbg)}
 .tile.bad{border-color:var(--ko);background:var(--kobg);animation:shake .35s}
@@ -717,10 +717,9 @@ function match(id){
     for(const c of shuffle(l.cards)){const a=norm(c.t),b=norm(c.d);if(seenT.has(a)||seenD.has(b))continue;seenT.add(a);seenD.add(b);pick.push(c);if(pick.length===PAIRS)break}
     if(pick.length<2)return close();
     const tiles=shuffle([...pick.map(c=>({c,side:'t',txt:c.t})),...pick.map(c=>({c,side:'d',txt:c.d}))]);
-    const size=t=>t.length>60?'xs':t.length>28?'s':t.length>12?'m':'';
     show(`<div class="mt">
       <div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button><span class="chrono" id="chrono" aria-live="off">0,0 seconde</span><span id="pen" class="pen"></span></div>
-      <div class="tiles">${tiles.map((x,k)=>`<button class="tile ${size(x.txt)}" data-k="${k}">${esc(x.txt)}</button>`).join('')}</div>
+      <div class="tiles">${tiles.map((x,k)=>`<button class="tile" data-k="${k}"><span>${esc(x.txt)}</span></button>`).join('')}</div>
       <p class="mute small" style="text-align:center;margin-top:12px">Touche un mot, puis sa traduction.</p>
     </div>`,e=>{if(e.key==='Escape'){clearInterval(timer);close()}});
     const t0=performance.now();let penalty=0,sel=null,left=pick.length,busy=false;
@@ -728,6 +727,10 @@ function match(id){
     const tick=()=>{const v=performance.now()-t0+penalty;ch.textContent=fmt(v)+' seconde'+(v>=2000?'s':'')};
     clearInterval(timer);timer=setInterval(tick,100);
     const els=[...app.querySelectorAll('.tile')];
+    // Le texte rétrécit jusqu'à tenir dans la case, sans jamais couper un mot.
+    const fit=()=>els.forEach(el=>{const sp=el.firstElementChild;let f=22;sp.style.fontSize=f+'px';
+      while(f>10&&(sp.scrollWidth>el.clientWidth-14||sp.scrollHeight>el.clientHeight-14)){f-=1;sp.style.fontSize=f+'px'}});
+    fit();(document.fonts?.ready||Promise.resolve()).then(fit);addEventListener('resize',fit,{once:true});
     els.forEach((el,k)=>el.addEventListener('click',()=>{
       if(busy||el.classList.contains('gone'))return;
       if(sel===null){sel=k;el.classList.add('sel');return}
