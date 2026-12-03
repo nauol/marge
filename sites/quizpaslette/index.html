@@ -201,6 +201,11 @@ input.good{border-color:var(--ok);background:var(--okbg)}
 .sum em.mid{color:var(--blue)}
 .big{font-size:56px;line-height:1;margin-bottom:10px}
 /* Fenêtre de confirmation */
+.av{overflow:visible;position:relative;font-weight:700;color:var(--blue);font-size:18px}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.sd{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;border:2px solid #fff;background:#c5cedb}
+.sd.ok{background:var(--ok)}.sd.wait{background:#f2994a}.sd.ko{background:var(--ko)}
+.gl{margin-top:22px}.gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.err{margin-top:10px;color:var(--ko)}
 .dlg{position:fixed;inset:0;background:rgba(19,35,58,.4);display:grid;place-items:center;padding:20px;z-index:9}
 .dlg .box{max-width:380px;width:100%}
 .dlg .acts{justify-content:flex-end}
@@ -218,7 +223,16 @@ const KEY='mes-cartes-v1';
 let S={lists:[],last:null};
 const uid=()=>Math.random().toString(36).slice(2,10);
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// snap : copie de chaque liste, pour savoir laquelle a changé (date u) ou a été supprimée (S.del).
+let snap=null,onSaved=null;
+const save=()=>{
+  if(snap){const now=Date.now(),seen={};S.del=S.del||{};
+    for(const l of S.lists){const j=JSON.stringify({...l,u:0});seen[l.id]=1;if(snap[l.id]!==j){l.u=now;snap[l.id]=j}}
+    for(const id in snap)if(!seen[id]){S.del[id]=now;delete snap[id]}}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  onSaved&&onSaved();
+};
+const takeSnap=()=>{snap={};S.lists.forEach(l=>{l.u=l.u||0;snap[l.id]=JSON.stringify({...l,u:0})})};
 // Listes toutes prêtes. Si on ajoute des cartes plus tard (v plus grand), elles s'ajoutent sans toucher aux autres.
 const BUNDLES=[{id:'anglais-australie',v:5,title:'anglais australie',
  fix:[["get by", "se débrouiller, s'en sortir (avec peu d'argent)", "get by", "s'en sortir de justesse"], ["running up", "accumuler (des dettes, une facture)", "running up", "s'endetter"], ["take out", "contracter (un prêt)", "take out", "retirer"], ["withdraw", "retirer (de l'argent)", "withdraw", "retirer de l'argent"], ["put down to", "attribuer à, mettre sur le compte de", "put down to", "mettre sur le compte de"], ["shopped around", "comparer les prix", "shopped around", "comparer prix"], ["getting over", "venir à bout de", "getting over", "venir a bout de"], ["getting over", "se remettre de (récupérer d'une maladie)", "getting over", "se remettre de (recuperer d'une maladie)"], ["thief", "un voleur", "thief", "voler"], ["these", "ceux-ci (ici)", "these", "ceux ci (ici)"], ["that", "ça (là-bas)", "that", "ca (la bas)"], ["yelling", "crier (à qqn)", "yelling", "crier (a qqun)"], ["rotten", "pourri", "rotten", "pouri"], ["go to a place", "aller à", "go to a place", "aller a"], ["he wanted to know what my favorite alcohol was", "À mettre au discours indirect : « What is your favorite alcohol? » (Quel est ton alcool préféré ?)", "he wanted to know what my favorite alcool was", "a mettre en indirect :\nquel est ton alcool préféré\nwhat is your favorite alcool ?"], ["take up a hobby / a sport", "commencer un hobby, un sport", "take up a hobby/a sport", "commencer un hobby"], ["the reason why", "la raison pour laquelle, la raison qui fait que", "the reason why", "la raison qui fait que....\nex : la raison pour laquelle"]],
@@ -236,7 +250,7 @@ for(const b of BUNDLES){
   S.bundles[b.id]=b.v;
 }
 if(S.last&&!S.lists.find(l=>l.id===S.last))S.last=S.lists[0]?.id||null;
-save();
+takeSnap();save();
 const L=id=>S.lists.find(l=>l.id===id);
 const learned=l=>l.cards.filter(c=>c.s>=2).length;
 const inProg=l=>l.cards.filter(c=>c.s===1||(!c.s&&c.m)).length;
@@ -292,7 +306,8 @@ function ding(){try{actx=actx||new(window.AudioContext||window.webkitAudioContex
   g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.05,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.13);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.15)})}catch(e){}}
 const app=document.getElementById('app');
 let keyHandler=null;
-const show=(html,onKey,wide)=>{app.classList.toggle('wide',!!wide);app.innerHTML=html;app.firstElementChild?.classList.add('pop');keyHandler=onKey||null;window.scrollTo(0,0)};
+let atHome=false;
+const show=(html,onKey,wide)=>{atHome=false;app.classList.toggle('wide',!!wide);app.innerHTML=html;app.firstElementChild?.classList.add('pop');keyHandler=onKey||null;window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(keyHandler&&!document.querySelector('.dlg'))keyHandler(e)});
 const on=(sel,fn)=>app.querySelectorAll(sel).forEach(el=>el.addEventListener('click',fn));
 
@@ -308,7 +323,7 @@ function home(){
   const last=L(S.last)||S.lists[0];
   const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="qm">${I.logo}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${learned(l)} maîtrisée${learned(l)>1?'s':''} · ${inProg(l)} en cours</span></span></button>`};
   show(`<div>
-    <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
+    <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><span style="display:flex;gap:10px">${user?`<button class="ic fill av" data-acc aria-label="Mon compte">${user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((user.displayName||user.email||'?')[0].toUpperCase())}<i class="sd ${syncState}"></i></button>`:''}<button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></span></div>
     ${last?`<h2 style="margin-top:10px">Reprends où tu en étais</h2>
     <div class="box"><p style="font-size:20px;font-weight:600;overflow-wrap:anywhere">${esc(last.title)}</p>
       <div style="margin:22px 0 10px">${bar2(last)}</div>
@@ -317,7 +332,11 @@ function home(){
     <h2>Mes listes</h2>${S.lists.map(listRow).join('')}`
     :`<div class="empty"><span class="qm big-q">${I.logo}</span><p style="font-size:19px;font-weight:600">Aucune liste pour l'instant</p><p class="mute" style="margin:8px 0 22px">Crée ta première liste de cartes.</p></div>`}
     <button class="btn ghost" style="margin-top:12px" data-new>+ Nouvelle liste</button>
+    ${user?'':`<div class="box gl"><p style="font-weight:600">Tes listes sur tous tes appareils</p><p class="mute small" style="margin:6px 0 16px">Connecte-toi pour garder tes listes et ta progression sur ton téléphone et ton ordinateur.</p><button class="btn ghost gbtn" data-login>${G}<span>Se connecter avec Google</span></button><p class="mute small err" hidden></p></div>`}
   </div>`);
+  atHome=true;
+  on('[data-login]',login);
+  on('[data-acc]',account);
   on('[data-new]',()=>editor(null));
   on('[data-open]',e=>listView(e.currentTarget.dataset.open));
   on('[data-go]',e=>learn(e.currentTarget.dataset.go));
@@ -766,7 +785,85 @@ function match(id){
   start();
 }
 
+// ---------- Compte Google et synchronisation (Firebase) ----------
+// Sans compte, tout reste dans le navigateur. Avec un compte, les listes sont aussi gardées en ligne
+// (document users/<id>) et fusionnées : pour chaque liste, la version la plus récente gagne.
+const FB={apiKey:"AIzaSyA_zcW3k-0wzc1ifbJFv6KvftXEI_f8BZo",authDomain:"quizpaslette.firebaseapp.com",projectId:"quizpaslette",
+  storageBucket:"quizpaslette.firebasestorage.app",messagingSenderId:"1069683665956",appId:"1:1069683665956:web:7baf140c7aa3871c393cb1"};
+const SDK='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
+const AKEY='qpl-compte';
+let fb=null,user=null,syncState='',pushT=null,unsub=null;
+function loadFB(){
+  if(!fb)fb=Promise.all(['app','auth','firestore'].map(n=>import(SDK+n+'.js'))).then(([A,Au,F])=>{
+    const app=A.initializeApp(FB);
+    const o={Au,F,auth:Au.getAuth(app),db:F.getFirestore(app)};
+    o.auth.languageCode='fr';
+    Au.onAuthStateChanged(o.auth,u=>{user=u;localStorage.setItem(AKEY,u?'1':'');
+      if(unsub){unsub();unsub=null}
+      if(u)startSync(o,u);else{syncState='';}
+      if(atHome)home()});
+    return o}).catch(e=>{fb=null;throw e});
+  return fb;
+}
+const score=l=>l.cards.reduce((a,c)=>a+(c.s||0)+(c.k?1:0),0);
+function merge(R){
+  // R : ce qui est en ligne. Résultat dans S. Renvoie true si S diffère de R (il faut renvoyer).
+  const del={...(R.del||{})};for(const id in S.del||{})del[id]=Math.max(del[id]||0,S.del[id]);
+  const byId={};
+  for(const l of R.lists||[])byId[l.id]=l;
+  for(const l of S.lists){const r=byId[l.id];
+    if(!r||(l.u||0)>(r.u||0)||((l.u||0)===(r.u||0)&&score(l)>score(r)))byId[l.id]=l}
+  const order=[...S.lists.map(l=>l.id),...(R.lists||[]).map(l=>l.id)].filter((id,i,a)=>a.indexOf(id)===i);
+  S.lists=order.map(id=>byId[id]).filter(l=>!(del[l.id]>=(l.u||0)));
+  S.del=del;
+  S.bundles=S.bundles||{};for(const k in R.bundles||{})S.bundles[k]=Math.max(S.bundles[k]||0,R.bundles[k]);
+  if(!L(S.last))S.last=R.last&&L(R.last)?R.last:S.lists[0]?.id||null;
+  takeSnap();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  const pick=x=>JSON.stringify({lists:x.lists||[],del:x.del||{}});
+  return pick(S)!==pick(R);
+}
+function setSync(st){syncState=st;const d=document.querySelector('.av .sd');if(d)d.className='sd '+st}
+function push(o,u){
+  setSync('wait');if(pushT)return;
+  pushT=setTimeout(()=>{pushT=null;o.F.setDoc(o.F.doc(o.db,'users',u.uid),{data:JSON.stringify(S),at:Date.now()})
+    .then(()=>setSync('ok')).catch(()=>setSync('ko'))},1200);
+}
+function startSync(o,u){
+  setSync('wait');
+  unsub=o.F.onSnapshot(o.F.doc(o.db,'users',u.uid),d=>{
+    if(d.metadata.hasPendingWrites)return;
+    let R={lists:[]};try{if(d.exists())R=JSON.parse(d.data().data)}catch(e){}
+    const before=JSON.stringify(S.lists);
+    const diff=merge(R);
+    if(diff)push(o,u);else setSync('ok');
+    if(atHome&&JSON.stringify(S.lists)!==before)home();
+  },()=>setSync('ko'));
+  onSaved=()=>{if(user)push(o,user)};
+}
+async function login(e){
+  const btn=e.currentTarget,err=document.querySelector('.gl .err');btn.disabled=true;
+  try{const o=await loadFB();const p=new o.Au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    try{await o.Au.signInWithPopup(o.auth,p)}
+    catch(x){if(/popup-blocked|operation-not-supported/.test(x.code||''))await o.Au.signInWithRedirect(o.auth,p);else if(!/popup-closed|cancelled-popup/.test(x.code||''))throw x}}
+  catch(x){err.hidden=false;err.textContent=navigator.onLine?'La connexion n\'a pas marché. Réessaie.':'Pas d\'internet : réessaie quand tu seras connecté.';console.warn(x)}
+  btn.disabled=false;
+}
+function account(){
+  const st={ok:'Synchronisé ✓',wait:'Synchronisation…',ko:'Pas synchronisé (pas d\'internet ?). Ça repartira tout seul.'}[syncState]||'';
+  const d=document.createElement('div');d.className='dlg';
+  d.innerHTML=`<div class="box"><p style="font-size:17px;font-weight:600">${esc(user.displayName||'Mon compte')}</p><p class="mute small">${esc(user.email||'')}</p>
+    <p style="margin:14px 0 4px;color:${syncState==='ko'?'var(--ko)':'var(--ok)'};font-weight:600">${st}</p>
+    <p class="mute small">Tes listes et ta progression sont gardées en ligne et arrivent sur tes autres appareils.</p>
+    <div class="acts"><button class="btn ghost sm" data-out>Se déconnecter</button><button class="btn sm" data-n>OK</button></div></div>`;
+  document.body.append(d);
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-n]'))d.remove();
+    if(e.target.closest('[data-out]')){d.remove();clearTimeout(pushT);pushT=null;onSaved=null;fb.then(o=>o.Au.signOut(o.auth))}});
+}
+const G='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
 home();
+if(localStorage.getItem(AKEY))loadFB().catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

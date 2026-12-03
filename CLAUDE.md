@@ -119,4 +119,7 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   En ligne : https://quizpaslette.pages.dev (projet Cloudflare « quizpaslette » ; l'ancien « mes-cartes » redirige), publication auto par
   `.github/workflows/quizpaslette.yml` à chaque push sur la branche claude/brave-curie-85njxm touchant `sites/quizpaslette/`.
   Liste « anglais australie » intégrée (BUNDLES dans index.html, 39 cartes, texte EXACT de sa liste Quizlet : ne pas corriger les fautes sans demander). Pour ajouter des cartes : les mettre dans BUNDLES et augmenter v.
+  Connexion Google (facultative) + synchro : Firebase, projet « quizpaslette » (forfait gratuit Spark), SDK chargé depuis gstatic
+  seulement si on se connecte. Firestore : document users/<uid> = {data: JSON de S}. Fusion par liste (date u, S.del pour
+  les suppressions). Règles Firestore : chacun ne lit/écrit que son document. Domaine autorisé : quizpaslette.pages.dev.
 - `sites/vitrabo/` : premier essai abandonné (même activité), gardé pour mémoire.
