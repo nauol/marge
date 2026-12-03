@@ -79,6 +79,17 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .tog{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:99px;font-size:14px;color:var(--mute)}
 .tog.on{background:var(--blue2);color:var(--blue)}
 .tog svg{width:18px;height:18px}
+/* Progression */
+.stats{display:grid;gap:10px}
+.stat{display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 6px 18px -12px rgba(19,35,58,.35);text-align:left;border:2px solid transparent}
+.stat.on{border-color:var(--c)}
+.stat .rw{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center}
+.stat .ring{position:absolute;inset:0;width:56px;height:56px}
+.stat .rw b{font-size:19px;font-weight:700}
+.stat .lb{flex:1;font-size:17px;font-weight:600}
+.stat>svg{width:22px;height:22px;color:var(--mute);flex:none}
+.th{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;scroll-margin-top:16px}
+.th h2{margin-bottom:12px}
 /* Glisser */
 .drag{position:relative;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .drag .face{transition:border-color .15s}
@@ -138,8 +149,9 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Listes toutes prêtes. Si on ajoute des cartes plus tard (v plus grand), elles s'ajoutent sans toucher aux autres.
-const BUNDLES=[{id:'anglais-australie',v:2,title:'anglais australie',cards:[
- ["saving up","économiser"],["get by","se débrouiller, s'en sortir (avec peu d'argent)"],["running up","accumuler (des dettes, une facture)"],
+const BUNDLES=[{id:'anglais-australie',v:3,title:'anglais australie',
+ fix:[["get by","se débrouiller, s'en sortir (avec peu d'argent)","s'en sortir de justesse"]],cards:[
+ ["saving up","économiser"],["get by","s'en sortir de justesse"],["running up","accumuler (des dettes, une facture)"],
  ["take out","contracter (un prêt)"],["withdraw","retirer (de l'argent)"],["put down a deposit","verser un acompte"],["put down to","attribuer à, mettre sur le compte de"],
  ["come down","diminuer"],["shopped around","comparer les prix"],["getting over","surmonter"],["pay back","rembourser"],["live on","vivre de"],
  ["paid off","se rembourser"],["cut back on","réduire, diminuer"],["wages","salaire"],["come down","diminuer"],
@@ -158,6 +170,7 @@ for(const b of BUNDLES){
   const seen=S.bundles[b.id]||0;if(seen>=b.v)continue;
   let l=S.lists.find(x=>x.id===b.id);
   if(!l&&!seen){l={id:b.id,title:b.title,cards:[]};S.lists.unshift(l);S.last=b.id}
+  if(l&&b.fix)b.fix.forEach(([t,o,n])=>l.cards.forEach(c=>{if(c.t===t&&c.d===o)c.d=n}));
   if(l){const have={};l.cards.forEach(c=>{const k=c.t+'|'+c.d;have[k]=(have[k]||0)+1});
     b.cards.forEach(([t,d])=>{const k=t+'|'+d;if(have[k])have[k]--;else l.cards.push({id:uid(),t,d,s:0})})}
   S.bundles[b.id]=b.v;
@@ -222,10 +235,17 @@ function home(){
 }
 
 // ---------- Une liste ----------
-function listView(id){
+const STATUS=[
+ {k:'new',label:'Pas encore étudiés',col:'#5b6ee1',f:c=>!c.s&&!c.m},
+ {k:'mid',label:"En cours d'apprentissage",col:'#f2994a',f:c=>c.s===1||(!c.s&&c.m)},
+ {k:'ok',label:'Maîtrisés',col:'#16895c',f:c=>c.s>=2}];
+const ring=(v,n,col)=>{const r=22,C=2*Math.PI*r,p=n?v/n:0;return `<svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="${r}" fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="6"/><circle cx="28" cy="28" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)" ${p?'':'stroke-opacity="0"'}/></svg>`};
+function listView(id,filter){
   const l=L(id);if(!l)return home();
   S.last=id;save();
   const n=l.cards.length,a=learned(l);
+  const st=STATUS.find(x=>x.k===filter);
+  const shown=st?l.cards.filter(st.f):l.cards;
   show(`<div>
     <div class="bar"><button class="ic" data-back aria-label="Retour">${I.back}</button><button class="ic" data-edit aria-label="Modifier">${I.edit}</button></div>
     <h1 style="overflow-wrap:anywhere">${esc(l.title)}</h1>
@@ -235,6 +255,8 @@ function listView(id){
       <button class="mode" data-learn ${n?'':'disabled'}>${I.learn}Apprendre</button>
       <button class="mode" data-test ${n?'':'disabled'}>${I.test}Test</button>
     </div>
+    <h2>Ta progression</h2>
+    <div class="stats">${STATUS.map(x=>{const v=l.cards.filter(x.f).length;return `<button class="stat ${filter===x.k?'on':''}" data-filter="${x.k}" style="--c:${x.col}"><span class="rw">${ring(v,n,x.col)}<b>${v}</b></span><span class="lb">${x.label}</span>${I.right}</button>`}).join('')}</div>
     <div class="box" style="margin-top:18px;padding:16px 18px">
       <p class="small mute" style="margin-bottom:10px">Dans « Apprendre » et « Test », la question est en :</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -242,14 +264,17 @@ function listView(id){
         <button class="tog ${l.ask==='t'?'on':''}" data-ask="t">Anglais → écrire le français</button>
       </div>
     </div>
-    <h2>Les cartes (${n})</h2>
-    ${n?`<div class="terms">${l.cards.map(c=>`<div class="term"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}</div>`:`<p class="mute">Cette liste est vide. Touche le crayon en haut pour ajouter des cartes.</p>`}
+    <div class="th" id="terms"><h2>${st?esc(st.label)+' ('+shown.length+')':'Toutes les cartes ('+n+')'}</h2>${st?'<button class="tog on" data-all>Voir toutes</button>':''}</div>
+    ${st&&!shown.length?'<p class="mute">Aucune carte ici pour l\'instant.</p>':''}
+    ${n?`<div class="terms">${shown.map(c=>`<div class="term"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}</div>`:`<p class="mute">Cette liste est vide. Touche le crayon en haut pour ajouter des cartes.</p>`}
     ${a?`<button class="btn ghost" style="margin-top:22px" data-reset>Recommencer l'apprentissage à zéro</button>`:''}
   </div>`);
   on('[data-back]',home);on('[data-edit]',()=>editor(id));
   on('[data-flash]',()=>flash(id));on('[data-learn]',()=>learn(id));on('[data-test]',()=>test(id));
-  on('[data-ask]',e=>{l.ask=e.currentTarget.dataset.ask;save();listView(id)});
-  on('[data-reset]',()=>confirmBox("Remettre toutes les cartes de cette liste à « pas encore apprise » ?","Recommencer",()=>{l.cards.forEach(c=>c.s=0);save();listView(id)}));
+  on('[data-ask]',e=>{l.ask=e.currentTarget.dataset.ask;save();listView(id,filter)});
+  on('[data-filter]',e=>{const k=e.currentTarget.dataset.filter;listView(id,k===filter?null:k);document.getElementById('terms').scrollIntoView({behavior:'smooth'})});
+  on('[data-all]',()=>{listView(id);document.getElementById('terms').scrollIntoView()});
+  on('[data-reset]',()=>confirmBox("Remettre toutes les cartes de cette liste à « pas encore apprise » ?","Recommencer",()=>{l.cards.forEach(c=>{c.s=0;c.m=0});save();listView(id)}));
 }
 
 // ---------- Créer / modifier ----------
