@@ -379,7 +379,7 @@ function listView(id,filter){
     <div class="th" id="terms"><h2>${st?esc(st.label)+' ('+shown.length+')':'Toutes les cartes ('+n+')'}</h2>${st?'<button class="tog on" data-all>Voir toutes</button>':''}</div>
     ${st&&!shown.length?'<p class="mute">Aucune carte ici pour l\'instant.</p>':''}
     ${n?`<div class="terms">${shown.map(c=>`<div class="term"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}</div>`:`<p class="mute">Cette liste est vide. Touche le crayon en haut pour ajouter des cartes.</p>`}
-    ${a?`<button class="btn ghost" style="margin-top:22px" data-reset>Recommencer l'apprentissage à zéro</button>`:''}
+    ${a||inProg(l)||l.cards.some(c=>c.k||c.fm)?`<button class="btn ghost" style="margin-top:22px" data-reset>Recommencer l'apprentissage à zéro</button>`:''}
   </div>`,null,true);
   on('[data-back]',home);on('[data-edit]',()=>editor(id));on('[data-new]',()=>editor(null));
   if(n){let pi=0;const pfc=document.getElementById('pfc');
@@ -394,7 +394,7 @@ function listView(id,filter){
   on('[data-ask]',e=>{l.ask=e.currentTarget.dataset.ask;save();listView(id,filter)});
   on('[data-filter]',e=>{const k=e.currentTarget.dataset.filter;listView(id,k===filter?null:k);document.getElementById('terms').scrollIntoView({behavior:'smooth'})});
   on('[data-all]',()=>{listView(id);document.getElementById('terms').scrollIntoView()});
-  on('[data-reset]',()=>confirmBox("Remettre toutes les cartes de cette liste à « pas encore apprise » ?","Recommencer",()=>{l.cards.forEach(c=>{c.s=0;c.m=0});save();listView(id)}));
+  on('[data-reset]',()=>confirmBox("Remettre toutes les cartes de cette liste à « pas encore apprise » ?","Recommencer",()=>{l.cards.forEach(c=>{c.s=0;c.m=0;c.k=0;c.fm=0});save();listView(id)}));
 }
 
 // ---------- Créer / modifier ----------
