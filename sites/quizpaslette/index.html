@@ -74,6 +74,7 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .flip{perspective:1400px;height:min(54vh,420px);touch-action:pan-y}
 .fc{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;cursor:pointer}
 .fc.on{transform:rotateY(180deg)}
+.face,.q,.term span,.term b,.opt span,.fb .ans,.sum .tw span,.tile{white-space:pre-line}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:28px;box-shadow:0 18px 40px -22px rgba(19,35,58,.4);display:grid;place-items:center;padding:28px;text-align:center;font-size:clamp(24px,6vw,32px);line-height:1.3;overflow-wrap:anywhere;overflow:auto}
 .face.back{transform:rotateY(180deg);background:#fbfdff;border:2px solid var(--blue2)}
 .face small{position:absolute;top:18px;left:0;right:0;font-size:13px;color:var(--mute)}
@@ -92,7 +93,7 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .lt{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}
 .tacts{display:flex;gap:8px}
 .ic.soft{background:#fff;box-shadow:0 4px 14px -8px rgba(19,35,58,.35)}
-@media(min-width:640px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.mode{justify-content:center}}
+@media(min-width:640px){.modes{grid-template-columns:repeat(4,minmax(0,1fr))}.mode{justify-content:center}}
 .pv{position:relative;margin-top:22px}
 .pvf{height:clamp(220px,40vw,400px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .pvf .face{font-size:clamp(24px,3.4vw,36px)}
@@ -128,6 +129,20 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .ebottom .hint{margin:0 4px 10px}
 .qm{display:grid;place-items:center;flex:none}.qm .mark{width:52px;height:52px}
 .big-q{margin:0 auto 14px}.big-q .mark{width:84px;height:84px}
+/* Associer */
+.mt{display:flex;flex-direction:column;flex:1}
+.chrono{font-weight:700;font-size:20px;color:var(--mute);font-variant-numeric:tabular-nums;flex:1;text-align:center}
+.pen{width:46px;color:var(--ko);font-weight:700;opacity:0}.pen.show{animation:pen .9s ease-out}
+@keyframes pen{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;grid-auto-rows:minmax(110px,1fr)}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr)}}
+.tile{background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:8px;font-size:21px;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;overflow-wrap:anywhere;transition:border-color .12s,background .12s,opacity .25s,transform .25s}
+.tile.m{font-size:17px}.tile.s{font-size:14px}.tile.xs{font-size:12px}
+.tile.sel{border-color:var(--blue);background:var(--blue2)}
+.tile.good{border-color:var(--ok);background:var(--okbg)}
+.tile.bad{border-color:var(--ko);background:var(--kobg);animation:shake .35s}
+.tile.gone{opacity:0;transform:scale(.85);pointer-events:none}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* Progression */
 .stats{display:grid;gap:10px}
 .stat{display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 6px 18px -12px rgba(19,35,58,.35);text-align:left;border:2px solid transparent}
@@ -172,6 +187,8 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .opt:disabled{cursor:default}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 input.good{border-color:var(--ok);background:var(--okbg)}
+.frame{padding:9px 16px;border-radius:99px;border:2px solid var(--blue);color:var(--blue);font-weight:600;font-size:15px;background:#fff}
+.frame.red{border-color:var(--ko);color:var(--ko)}.frame.red:hover{background:var(--kobg)}
 .link{color:var(--blue);font-weight:600;padding:12px 4px}
 .fb{border-radius:18px;padding:16px 18px;margin-top:14px;font-size:16px}
 .fb.ok{background:var(--okbg);color:var(--ok)}.fb.ko{background:var(--kobg);color:var(--ko)}
@@ -203,20 +220,9 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Listes toutes prêtes. Si on ajoute des cartes plus tard (v plus grand), elles s'ajoutent sans toucher aux autres.
-const BUNDLES=[{id:'anglais-australie',v:4,title:'anglais australie',
- fix:[["get by","se débrouiller, s'en sortir (avec peu d'argent)","s'en sortir de justesse"],["running up","accumuler (des dettes, une facture)","s'endetter"],["take out","contracter (un prêt)","retirer"],["withdraw","retirer (de l'argent)","retirer de l'argent"],["put down to","attribuer à, mettre sur le compte de","mettre sur le compte de"]],cards:[
- ["saving up","économiser"],["get by","s'en sortir de justesse"],["running up","s'endetter"],
- ["take out","retirer"],["withdraw","retirer de l'argent"],["put down a deposit","verser un acompte"],["put down to","mettre sur le compte de"],
- ["come down","diminuer"],["shopped around","comparer les prix"],["getting over","surmonter"],["pay back","rembourser"],["live on","vivre de"],
- ["paid off","se rembourser"],["cut back on","réduire, diminuer"],["wages","salaire"],["come down","diminuer"],
- ["getting over","venir à bout de"],["getting over","se remettre de (récupérer d'une maladie)"],
- ["leave out","omettre"],["flu","grippe"],["thief","un voleur"],["this","ce (ici)"],["these","ceux-ci (ici)"],["that","ça (là-bas)"],["those","ces"],
- ["yelling","crier (à qqn)"],["flood","inondation"],["rotten","pourri"],["melting","fondre"],
- ["stamp","un timbre"],["headache","mal de tête"],["bruise","un bleu"],["dizzy","étourdi"],["ache","faire mal"],
- ["inquire","se renseigner"],["go to a place","aller à"],
- ["he wanted to know what my favorite alcohol was","À mettre au discours indirect : « What is your favorite alcohol? » (Quel est ton alcool préféré ?)"],
- ["take up a hobby / a sport","commencer un hobby, un sport"],["the reason why","la raison pour laquelle, la raison qui fait que"]
-]}];
+const BUNDLES=[{id:'anglais-australie',v:5,title:'anglais australie',
+ fix:[["get by", "se débrouiller, s'en sortir (avec peu d'argent)", "get by", "s'en sortir de justesse"], ["running up", "accumuler (des dettes, une facture)", "running up", "s'endetter"], ["take out", "contracter (un prêt)", "take out", "retirer"], ["withdraw", "retirer (de l'argent)", "withdraw", "retirer de l'argent"], ["put down to", "attribuer à, mettre sur le compte de", "put down to", "mettre sur le compte de"], ["shopped around", "comparer les prix", "shopped around", "comparer prix"], ["getting over", "venir à bout de", "getting over", "venir a bout de"], ["getting over", "se remettre de (récupérer d'une maladie)", "getting over", "se remettre de (recuperer d'une maladie)"], ["thief", "un voleur", "thief", "voler"], ["these", "ceux-ci (ici)", "these", "ceux ci (ici)"], ["that", "ça (là-bas)", "that", "ca (la bas)"], ["yelling", "crier (à qqn)", "yelling", "crier (a qqun)"], ["rotten", "pourri", "rotten", "pouri"], ["go to a place", "aller à", "go to a place", "aller a"], ["he wanted to know what my favorite alcohol was", "À mettre au discours indirect : « What is your favorite alcohol? » (Quel est ton alcool préféré ?)", "he wanted to know what my favorite alcool was", "a mettre en indirect :\nquel est ton alcool préféré\nwhat is your favorite alcool ?"], ["take up a hobby / a sport", "commencer un hobby, un sport", "take up a hobby/a sport", "commencer un hobby"], ["the reason why", "la raison pour laquelle, la raison qui fait que", "the reason why", "la raison qui fait que....\nex : la raison pour laquelle"]],
+ cards:[["saving up", "économiser"], ["get by", "s'en sortir de justesse"], ["running up", "s'endetter"], ["take out", "retirer"], ["withdraw", "retirer de l'argent"], ["put down a deposit", "verser un acompte"], ["put down to", "mettre sur le compte de"], ["come down", "diminuer"], ["shopped around", "comparer prix"], ["getting over", "surmonter"], ["pay back", "rembourser"], ["live on", "vivre de"], ["paid off", "se rembourser"], ["cut back on", "réduire, diminuer"], ["wages", "salaire"], ["come down", "diminuer"], ["getting over", "venir a bout de"], ["getting over", "se remettre de (recuperer d'une maladie)"], ["leave out", "omettre"], ["flu", "grippe"], ["thief", "voler"], ["this", "ce (ici)"], ["these", "ceux ci (ici)"], ["that", "ca (la bas)"], ["those", "ces"], ["yelling", "crier (a qqun)"], ["flood", "inondation"], ["rotten", "pouri"], ["melting", "fondre"], ["stamp", "un timbre"], ["headache", "mal de tête"], ["bruise", "un bleu"], ["dizzy", "étourdi"], ["ache", "faire mal"], ["inquire", "se renseigner"], ["go to a place", "aller a"], ["he wanted to know what my favorite alcool was", "a mettre en indirect :\nquel est ton alcool préféré\nwhat is your favorite alcool ?"], ["take up a hobby/a sport", "commencer un hobby"], ["the reason why", "la raison qui fait que....\nex : la raison pour laquelle"]]}];
 S.bundles=S.bundles||{};
 // L'ancienne liste d'exemple disparaît si on n'y a pas touché.
 S.lists=S.lists.filter(l=>!(l.title==='Exemple (à supprimer)'&&l.cards.every(c=>!c.s&&!c.k)));
@@ -224,7 +230,7 @@ for(const b of BUNDLES){
   const seen=S.bundles[b.id]||0;if(seen>=b.v)continue;
   let l=S.lists.find(x=>x.id===b.id);
   if(!l&&!seen){l={id:b.id,title:b.title,cards:[]};S.lists.unshift(l);S.last=b.id}
-  if(l&&b.fix)b.fix.forEach(([t,o,n])=>l.cards.forEach(c=>{if(c.t===t&&c.d===o)c.d=n}));
+  if(l&&b.fix)b.fix.forEach(([t,o,t2,n])=>l.cards.forEach(c=>{if(c.t===t&&c.d===o){c.t=t2;c.d=n}}));
   if(l){const have={};l.cards.forEach(c=>{const k=c.t+'|'+c.d;have[k]=(have[k]||0)+1});
     b.cards.forEach(([t,d])=>{const k=t+'|'+d;if(have[k])have[k]--;else l.cards.push({id:uid(),t,d,s:0})})}
   S.bundles[b.id]=b.v;
@@ -259,6 +265,7 @@ const I={
  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
  logo:'<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0654EA"/><circle cx="50" cy="49" r="25" fill="none" stroke="#fff" stroke-width="12.6"/><path d="M52 61L76 82" stroke="#fff" stroke-width="12"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><path d="M14 17l2 2 4-4" stroke-linecap="round"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
 
@@ -336,6 +343,7 @@ function listView(id,filter){
       <button class="mode" data-flash ${n?'':'disabled'}>${I.cards}Cartes</button>
       <button class="mode" data-learn ${n?'':'disabled'}>${I.learn}Apprendre</button>
       <button class="mode" data-test ${n?'':'disabled'}>${I.test}Test</button>
+      <button class="mode" data-match ${n>=2?'':'disabled'}>${I.grid}Associer</button>
     </div>
     ${n?`<div class="pv"><div class="flip pvf"><div class="fc" id="pfc"><div class="face" id="pf1"></div><div class="face back" id="pf2"></div></div></div>
       <button class="ic soft pvfull" data-flash aria-label="Ouvrir le mode Cartes">${I.full}</button></div>
@@ -363,7 +371,7 @@ function listView(id,filter){
         requestAnimationFrame(()=>requestAnimationFrame(()=>{pv.style.transition='transform .22s ease-out,opacity .22s';pv.style.transform='';pv.style.opacity='1'}))},200)};
     swipe(pv,{move:dx=>{pv.style.transform=`translateX(${dx}px)`},end:dx=>{if(Math.abs(dx)>60)go(dx<0?1:-1);else{pv.style.transition='transform .2s';pv.style.transform=''}},tap:()=>pfc.classList.toggle('on')});
     on('[data-pp]',()=>{pi=(pi-1+n)%n;pd()});on('[data-pn]',()=>{pi=(pi+1)%n;pd()});pd();}
-  on('[data-flash]',()=>flash(id));on('[data-learn]',()=>learn(id));on('[data-test]',()=>test(id));
+  on('[data-flash]',()=>flash(id));on('[data-learn]',()=>learn(id));on('[data-test]',()=>test(id));on('[data-match]',()=>match(id));
   on('[data-ask]',e=>{l.ask=e.currentTarget.dataset.ask;save();listView(id,filter)});
   on('[data-filter]',e=>{const k=e.currentTarget.dataset.filter;listView(id,k===filter?null:k);document.getElementById('terms').scrollIntoView({behavior:'smooth'})});
   on('[data-all]',()=>{listView(id);document.getElementById('terms').scrollIntoView()});
@@ -389,7 +397,7 @@ function parseLines(txt){
   const out=[];let term=null,gap=false;
   for(const line of lines){
     if(!line){gap=true;continue}
-    if(gap&&term===null&&out.length){out[out.length-1][1]+=' — '+line;gap=false;continue}
+    if(gap&&term===null&&out.length){out[out.length-1][1]+='\n'+line;gap=false;continue}
     gap=false;
     if(term===null)term=line;else{out.push([term,line]);term=null}
   }
@@ -598,12 +606,12 @@ function question(l,c,type,head,done,close){
     locked=true;inp.disabled=true;const fb=document.getElementById('fb'),acts=document.getElementById('acts');
     if(kind==='ok'||kind==='almost'){ding();
       fb.innerHTML=kind==='ok'?`<div class="fb ok"><b>Parfait !</b>Bonne réponse : <span class="ans">${esc(A)}</span></div>`:`<div class="fb ok"><b>Presque parfait !</b>Ta réponse : ${esc(val)}<br>On l'écrit : <span class="ans">${esc(A)}</span></div>`;
-      acts.innerHTML='<button type="button" class="link" style="color:var(--ko)" data-wrong>Compter comme faux</button><button type="button" class="btn sm" data-next>Continuer</button>';
+      acts.innerHTML='<button type="button" class="frame red" data-wrong>Compter comme faux</button><button type="button" class="btn sm" data-next>Continuer</button>';
       on('[data-next]',()=>done(true));on('[data-wrong]',()=>done(false));app.querySelector('[data-next]').focus();return}
     fb.innerHTML=`<div class="fb ko"><b>${val?'Pas encore…':'Pas grave, la voici :'}</b>${val?`Ta réponse : ${esc(val)}<br>`:''}Bonne réponse : <span class="ans">${esc(A)}</span></div>
       <label for="copy" class="kind" style="display:block;margin:16px 0 8px">Recopie la bonne réponse pour continuer</label>
       <input type="text" id="copy" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Recopie : ${esc(A)}">`;
-    acts.innerHTML=`${val?'<button type="button" class="link" data-right>J\'avais raison</button>':'<span></span>'}<button type="button" class="btn sm" data-next disabled>Continuer</button>`;
+    acts.innerHTML=`${val?'<button type="button" class="frame" data-right>J\'avais raison</button>':'<span></span>'}<button type="button" class="btn sm" data-next disabled>Continuer</button>`;
     const cp=document.getElementById('copy'),nx=app.querySelector('[data-next]');
     const okCopy=()=>check(cp.value,A)!=='ko';
     cp.addEventListener('input',()=>{const g=okCopy();nx.disabled=!g;cp.classList.toggle('good',g)});
@@ -695,6 +703,65 @@ function test(id,only){
   next();
 }
 
+
+// ---------- Mode Associer ----------
+// 6 paires sur une page : touche un mot anglais et sa traduction française pour les faire disparaître. Le chrono tourne ; une erreur ajoute 1 seconde.
+const PAIRS=6;
+function match(id){
+  const l=L(id);S.last=id;save();
+  const close=()=>listView(id);
+  const fmt=ms=>(ms/1000).toFixed(1).replace('.',',');
+  let timer=null;
+  const start=()=>{
+    const pick=[],seenT=new Set(),seenD=new Set();
+    for(const c of shuffle(l.cards)){const a=norm(c.t),b=norm(c.d);if(seenT.has(a)||seenD.has(b))continue;seenT.add(a);seenD.add(b);pick.push(c);if(pick.length===PAIRS)break}
+    if(pick.length<2)return close();
+    const tiles=shuffle([...pick.map(c=>({c,side:'t',txt:c.t})),...pick.map(c=>({c,side:'d',txt:c.d}))]);
+    const size=t=>t.length>60?'xs':t.length>28?'s':t.length>12?'m':'';
+    show(`<div class="mt">
+      <div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button><span class="chrono" id="chrono" aria-live="off">0,0 seconde</span><span id="pen" class="pen"></span></div>
+      <div class="tiles">${tiles.map((x,k)=>`<button class="tile ${size(x.txt)}" data-k="${k}">${esc(x.txt)}</button>`).join('')}</div>
+      <p class="mute small" style="text-align:center;margin-top:12px">Touche un mot, puis sa traduction.</p>
+    </div>`,e=>{if(e.key==='Escape'){clearInterval(timer);close()}});
+    const t0=performance.now();let penalty=0,sel=null,left=pick.length,busy=false;
+    const ch=document.getElementById('chrono');
+    const tick=()=>{const v=performance.now()-t0+penalty;ch.textContent=fmt(v)+' seconde'+(v>=2000?'s':'')};
+    clearInterval(timer);timer=setInterval(tick,100);
+    const els=[...app.querySelectorAll('.tile')];
+    els.forEach((el,k)=>el.addEventListener('click',()=>{
+      if(busy||el.classList.contains('gone'))return;
+      if(sel===null){sel=k;el.classList.add('sel');return}
+      if(sel===k){el.classList.remove('sel');sel=null;return}
+      const A=tiles[sel],B=tiles[k],ea=els[sel];
+      if(A.side===B.side){ea.classList.remove('sel');sel=k;el.classList.add('sel');return}
+      sel=null;
+      if(A.c===B.c){
+        ding();[ea,el].forEach(x=>{x.classList.remove('sel');x.classList.add('good')});
+        setTimeout(()=>[ea,el].forEach(x=>x.classList.add('gone')),260);
+        if(--left===0){clearInterval(timer);const total=performance.now()-t0+penalty;setTimeout(()=>end(total),450)}
+      }else{
+        busy=true;penalty+=1000;tick();
+        const p=document.getElementById('pen');p.textContent='+1 s';p.classList.remove('show');void p.offsetWidth;p.classList.add('show');
+        [ea,el].forEach(x=>{x.classList.remove('sel');x.classList.add('bad')});
+        setTimeout(()=>{[ea,el].forEach(x=>x.classList.remove('bad'));busy=false},450);
+      }
+    }));
+    on('[data-back]',()=>{clearInterval(timer);close()});
+  };
+  const end=ms=>{
+    const best=l.best,rec=!best||ms<best;if(rec){l.best=Math.round(ms);save()}
+    show(`<div style="display:flex;flex-direction:column;flex:1;justify-content:center;text-align:center;gap:10px">
+      <span class="qm big-q">${I.logo}</span>
+      <h1>${rec?'Nouveau record !':'Bravo !'}</h1>
+      <p class="score">${fmt(ms)} s</p>
+      <p class="mute">${rec?(best?`Ancien record : ${fmt(best)} s`:'C\'est ton premier temps sur cette liste.'):`Ton record : ${fmt(best)} s`}</p>
+      <button class="btn" style="margin-top:24px" data-again>Rejouer</button>
+      <button class="btn ghost" data-back>Retour à la liste</button>
+    </div>`,e=>{if(e.key==='Enter')start();if(e.key==='Escape')close()});
+    on('[data-again]',start);on('[data-back]',close);
+  };
+  start();
+}
 
 home();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
