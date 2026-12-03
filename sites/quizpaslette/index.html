@@ -844,14 +844,15 @@ function merge(R){
   const pick=x=>JSON.stringify({lists:x.lists||[],del:x.del||{}});
   return pick(S)!==pick(R);
 }
-const syncTxt=()=>({ok:T('Synchronisé ✓','Synced ✓'),wait:T('Synchronisation…','Syncing…'),ko:T('Pas synchronisé. Ça repartira tout seul.','Not synced. It will resume by itself.')}[syncState]||'');
+let syncErr='';
+const syncTxt=()=>syncState==='ko'&&syncErr==='permission-denied'?T('Accès refusé par la base (règles Firestore).','Access denied by the database (Firestore rules).'):({ok:T('Synchronisé ✓','Synced ✓'),wait:T('Synchronisation…','Syncing…'),ko:T('Pas synchronisé. Ça repartira tout seul.','Not synced. It will resume by itself.')}[syncState]||'');
 const syncCol=()=>syncState==='ko'?'var(--ko)':syncState==='wait'?'#c9731f':'var(--ok)';
 function setSync(st){syncState=st;const d=document.querySelector('.av .sd');if(d)d.className='sd '+st;
   const t=document.getElementById('syncst');if(t){t.textContent=syncTxt();t.style.color=syncCol()}}
 function push(o,u){
   setSync('wait');if(pushT)return;
   pushT=setTimeout(()=>{pushT=null;o.F.setDoc(o.F.doc(o.db,'users',u.uid),{data:JSON.stringify(S),at:Date.now()})
-    .then(()=>setSync('ok')).catch(()=>setSync('ko'))},1200);
+    .then(()=>setSync('ok')).catch(e=>{syncErr=e.code||'';setSync('ko')})},1200);
 }
 function startSync(o,u){
   setSync('wait');
@@ -862,7 +863,7 @@ function startSync(o,u){
     const diff=merge(R);
     if(diff)push(o,u);else setSync('ok');
     if(atHome&&JSON.stringify(S.lists)!==before)home();
-  },()=>setSync('ko'));
+  },e=>{syncErr=e.code||'';setSync('ko')});
   onSaved=()=>{if(user)push(o,user)};
 }
 async function login(e){
