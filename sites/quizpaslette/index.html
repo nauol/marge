@@ -22,7 +22,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:linear-gradient(180deg,#eaf3ff 0,var(--bg) 320px) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-#app{max-width:560px;margin:0 auto;min-height:100%;padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#app{max-width:620px;margin:0 auto;min-height:100%;padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#app.wide{max-width:1040px}
 h1{font-size:26px;line-height:1.15;margin:0;font-weight:700}
 h2{font-size:19px;margin:28px 0 12px;font-weight:600}
 p{margin:0}
@@ -79,6 +80,21 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .tog{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:99px;font-size:14px;color:var(--mute)}
 .tog.on{background:var(--blue2);color:var(--blue)}
 .tog svg{width:18px;height:18px}
+/* En-tête et page d'une liste */
+.logo{font-weight:700;font-size:24px;color:var(--blue);letter-spacing:-.02em;padding:0;cursor:pointer}
+.top{display:flex;align-items:center;gap:8px;margin:0 0 18px}
+.top .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px}.top .btn svg{width:18px;height:18px}
+.trow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.lt{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}
+.tacts{display:flex;gap:8px}
+.ic.soft{background:#fff;box-shadow:0 4px 14px -8px rgba(19,35,58,.35)}
+@media(min-width:640px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.mode{justify-content:center}}
+.pv{position:relative;margin-top:22px}
+.pvf{height:clamp(220px,40vw,400px)}
+.pvf .face{font-size:clamp(24px,3.4vw,36px)}
+.pvfull{position:absolute;right:14px;bottom:14px;width:42px;height:42px}
+.pnav{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:14px}
+.pnav span{min-width:70px;text-align:center;font-weight:600}
 /* Progression */
 .stats{display:grid;gap:10px}
 .stat{display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 6px 18px -12px rgba(19,35,58,.35);text-align:left;border:2px solid transparent}
@@ -198,12 +214,13 @@ const I={
  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+ full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
 
 const app=document.getElementById('app');
 let keyHandler=null;
-const show=(html,onKey)=>{app.innerHTML=html;app.firstElementChild?.classList.add('pop');keyHandler=onKey||null;window.scrollTo(0,0)};
+const show=(html,onKey,wide)=>{app.classList.toggle('wide',!!wide);app.innerHTML=html;app.firstElementChild?.classList.add('pop');keyHandler=onKey||null;window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(keyHandler&&!document.querySelector('.dlg'))keyHandler(e)});
 const on=(sel,fn)=>app.querySelectorAll(sel).forEach(el=>el.addEventListener('click',fn));
 
@@ -219,7 +236,7 @@ function home(){
   const last=L(S.last)||S.lists[0];
   const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="thumb">${I.cards}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${p} % appris</span></span></button>`};
   show(`<div>
-    <div class="bar"><h1>quiz(pas)lette</h1><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
+    <div class="bar"><span class="logo">quiz(pas)lette</span><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
     ${last?`<h2 style="margin-top:10px">Reprends où tu en étais</h2>
     <div class="box"><p style="font-size:20px;font-weight:600;overflow-wrap:anywhere">${esc(last.title)}</p>
       <div class="prog" style="margin:22px 0 10px"><b style="width:${last.cards.length?learned(last)/last.cards.length*100:0}%"></b></div>
@@ -247,14 +264,17 @@ function listView(id,filter){
   const st=STATUS.find(x=>x.k===filter);
   const shown=st?l.cards.filter(st.f):l.cards;
   show(`<div>
-    <div class="bar"><button class="ic" data-back aria-label="Retour">${I.back}</button><button class="ic" data-edit aria-label="Modifier">${I.edit}</button></div>
-    <h1 style="overflow-wrap:anywhere">${esc(l.title)}</h1>
-    <p class="mute" style="margin-top:6px">${plural(n,'carte')} · ${a} apprise${a>1?'s':''}</p>
+    <header class="top"><button class="ic" data-back aria-label="Retour à l'accueil">${I.back}</button><button class="logo" data-back>quiz(pas)lette</button><span style="flex:1"></span><button class="btn sm" data-new>${I.plus}<span>Créer</span></button></header>
+    <div class="trow"><div><h1 class="lt">${esc(l.title)}</h1><p class="mute" style="margin-top:6px">${plural(n,'carte')} · ${a} apprise${a>1?'s':''}</p></div>
+      <div class="tacts"><button class="ic soft" data-edit aria-label="Modifier la liste">${I.edit}</button></div></div>
     <div class="modes">
       <button class="mode" data-flash ${n?'':'disabled'}>${I.cards}Cartes</button>
       <button class="mode" data-learn ${n?'':'disabled'}>${I.learn}Apprendre</button>
       <button class="mode" data-test ${n?'':'disabled'}>${I.test}Test</button>
     </div>
+    ${n?`<div class="pv"><div class="flip pvf"><div class="fc" id="pfc"><div class="face" id="pf1"></div><div class="face back" id="pf2"></div></div></div>
+      <button class="ic soft pvfull" data-flash aria-label="Ouvrir le mode Cartes">${I.full}</button></div>
+    <div class="pnav"><button class="ic soft" data-pp aria-label="Carte précédente">${I.left}</button><span id="pcount" class="mute"></span><button class="ic soft" data-pn aria-label="Carte suivante">${I.right}</button></div>`:''}
     <h2>Ta progression</h2>
     <div class="stats">${STATUS.map(x=>{const v=l.cards.filter(x.f).length;return `<button class="stat ${filter===x.k?'on':''}" data-filter="${x.k}" style="--c:${x.col}"><span class="rw">${ring(v,n,x.col)}<b>${v}</b></span><span class="lb">${x.label}</span>${I.right}</button>`}).join('')}</div>
     <div class="box" style="margin-top:18px;padding:16px 18px">
@@ -268,8 +288,12 @@ function listView(id,filter){
     ${st&&!shown.length?'<p class="mute">Aucune carte ici pour l\'instant.</p>':''}
     ${n?`<div class="terms">${shown.map(c=>`<div class="term"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}</div>`:`<p class="mute">Cette liste est vide. Touche le crayon en haut pour ajouter des cartes.</p>`}
     ${a?`<button class="btn ghost" style="margin-top:22px" data-reset>Recommencer l'apprentissage à zéro</button>`:''}
-  </div>`);
-  on('[data-back]',home);on('[data-edit]',()=>editor(id));
+  </div>`,null,true);
+  on('[data-back]',home);on('[data-edit]',()=>editor(id));on('[data-new]',()=>editor(null));
+  if(n){let pi=0;const pfc=document.getElementById('pfc');
+    const pd=()=>{const c=l.cards[pi];pfc.classList.remove('on');document.getElementById('pf1').innerHTML='<small>Anglais</small>'+esc(c.t);document.getElementById('pf2').innerHTML='<small>Français</small>'+esc(c.d);document.getElementById('pcount').textContent=(pi+1)+' / '+n};
+    pfc.addEventListener('click',()=>pfc.classList.toggle('on'));
+    on('[data-pp]',()=>{pi=(pi-1+n)%n;pd()});on('[data-pn]',()=>{pi=(pi+1)%n;pd()});pd();}
   on('[data-flash]',()=>flash(id));on('[data-learn]',()=>learn(id));on('[data-test]',()=>test(id));
   on('[data-ask]',e=>{l.ask=e.currentTarget.dataset.ask;save();listView(id,filter)});
   on('[data-filter]',e=>{const k=e.currentTarget.dataset.filter;listView(id,k===filter?null:k);document.getElementById('terms').scrollIntoView({behavior:'smooth'})});
