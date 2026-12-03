@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eaf3ff">
+<meta name="description" content="Révise tes listes de mots avec des cartes, des questions et des tests.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes cartes">
 <title>Mes cartes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -423,8 +429,10 @@ function question(l,c,type,head,done,close){
   const inp=document.getElementById('ans');inp.focus();
   const res=(kind,val)=>{
     locked=true;inp.disabled=true;const fb=document.getElementById('fb'),acts=document.getElementById('acts');
-    if(kind==='ok'){fb.innerHTML='<div class="fb ok"><b>Parfait !</b>C\'est juste.</div>';acts.innerHTML='';setTimeout(()=>done(true),900);return}
-    if(kind==='almost'){fb.innerHTML=`<div class="fb ok"><b>Presque parfait !</b>On l'écrit : <span class="ans">${esc(A)}</span></div>`;acts.innerHTML='<span></span><button type="button" class="btn sm" data-next>Continuer</button>';on('[data-next]',()=>done(true));app.querySelector('[data-next]').focus();return}
+    if(kind==='ok'||kind==='almost'){
+      fb.innerHTML=kind==='ok'?`<div class="fb ok"><b>Parfait !</b>Bonne réponse : <span class="ans">${esc(A)}</span></div>`:`<div class="fb ok"><b>Presque parfait !</b>Ta réponse : ${esc(val)}<br>On l'écrit : <span class="ans">${esc(A)}</span></div>`;
+      acts.innerHTML='<button type="button" class="link" style="color:var(--ko)" data-wrong>Compter comme faux</button><button type="button" class="btn sm" data-next>Continuer</button>';
+      on('[data-next]',()=>done(true));on('[data-wrong]',()=>done(false));app.querySelector('[data-next]').focus();return}
     fb.innerHTML=`<div class="fb ko"><b>${val?'Pas encore…':'Pas grave, la voici :'}</b>${val?`Ta réponse : ${esc(val)}<br>`:''}Bonne réponse : <span class="ans">${esc(A)}</span></div>`;
     acts.innerHTML=`${val?'<button type="button" class="link" data-right>J\'avais raison</button>':'<span></span>'}<button type="button" class="btn sm" data-next>Continuer</button>`;
     on('[data-next]',()=>done(false));on('[data-right]',()=>done(true));
@@ -515,6 +523,7 @@ function test(id,only){
 
 
 home();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
