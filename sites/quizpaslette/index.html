@@ -673,7 +673,7 @@ function learn(id){
     const todo=l.cards.filter(c=>c.s<2);
     if(!todo.length)return done();
     round=[...shuffle(todo.filter(c=>c.m)),...shuffle(todo.filter(c=>!c.m&&c.s===1)),...shuffle(todo.filter(c=>!c.m&&!c.s))].slice(0,SERIES);
-    queue=round.slice();res={};next();
+    queue=shuffle(round);res={};next();
   };
   const top=()=>{const n=l.cards.length,a=learned(l),pos=round.length-queue.length;return `<div class="bar"><button class="ic" data-back aria-label="${T('Fermer','Close')}">${I.x}</button>
     <div class="lp">${bar2(l)}</div></div>
