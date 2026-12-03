@@ -211,6 +211,7 @@ input.good{border-color:var(--ok);background:var(--okbg)}
 .sheet-bg.still,.sheet-bg.still .sheet{animation:none}.sheet-bg.out{opacity:0;transition:opacity .2s}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 .sheet .who{display:flex;gap:14px;align-items:center;margin-bottom:6px}.sheet .who b{font-size:17px}
+.av.gear{color:var(--ink)}.av.gear svg{width:22px;height:22px}
 .ic.av.big{width:52px;height:52px;font-size:20px;background:#e6eefc}
 .sheet .lab{font-size:13px;color:var(--mute);margin:18px 0 8px}
 .seg{display:flex;background:#eef3fb;border-radius:999px;padding:4px}.seg button{flex:1;padding:11px;border-radius:999px;font-weight:600;color:var(--mute)}.seg button.on{background:var(--blue);color:#fff}
@@ -345,7 +346,7 @@ function home(){
   const last=L(S.last)||S.lists[0];
   const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="qm">${I.logo}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${nCards(n)} · ${nMast(learned(l))} · ${nProg(inProg(l))}</span></span></button>`};
   show(`<div>
-    <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><span style="display:flex;gap:10px;align-items:center">${user?`<button class="ic fill av" data-acc aria-label="${T('Mon compte et langue','My account and language')}">${user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((user.displayName||user.email||'?')[0].toUpperCase())}<i class="sd ${syncState}"></i></button>`:`<button class="ic fill" data-acc aria-label="${T('Réglages : langue et compte','Settings: language and account')}">${I.gear}</button>`}<button class="ic fill" data-new aria-label="${T('Nouvelle liste','New list')}">${I.plus}</button></span></div>
+    <div class="bar"><span class="logo">${I.logo}quiz(pas)lette</span><span style="display:flex;gap:10px;align-items:center"><button class="ic fill av gear" data-acc aria-label="${T('Réglages : langue et compte','Settings: language and account')}">${I.gear}${user?`<i class="sd ${syncState}"></i>`:''}</button><button class="ic fill" data-new aria-label="${T('Nouvelle liste','New list')}">${I.plus}</button></span></div>
     ${last?`<h2 style="margin-top:10px">${T('Reprends où tu en étais','Pick up where you left off')}</h2>
     <div class="box"><p style="font-size:20px;font-weight:600;overflow-wrap:anywhere">${esc(last.title)}</p>
       <div style="margin:22px 0 10px">${bar2(last)}</div>
