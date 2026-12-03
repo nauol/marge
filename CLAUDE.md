@@ -94,6 +94,7 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   la vitre au défilement (geste n° 1 « laveur pro », vitre 100 % propre à la fin). Ne jamais parler
   de robot ni de la méthode. Prix : Confort (2 passages/mois) 180 CHF/an moyenne, 240 CHF/an grande ;
   Premium (1 passage/semaine) 335 / 455 CHF/an ; passage unique dès 30 CHF, sur devis.
+  Panier en haut à droite (badge « 1 ») qui apparaît après un choix et mène à #contact.
   Affiché aussi par mois (arrondi 5 ct) : 15.00 / 20.00 / 27.90 / 37.90. Dire « vitrines », jamais « face extérieure ».
   Tailles : moyenne = jusqu'à 5 m² de vitres (surface totale), grande = plus de 5 m² ; vérif. au 1er passage.
   `directions.html` et `chiffon.html` sont les pages de propositions.

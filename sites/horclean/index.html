@@ -60,6 +60,12 @@ a { color: inherit; }
 .top .wrap { display: flex; align-items: center; gap: 14px; height: 72px; }
 .menu-btn { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--white); box-shadow: var(--shadow); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
 .menu-btn svg { width: 20px; height: 20px; }
+.cart { margin-left: auto; position: relative; width: 46px; height: 46px; border-radius: 50%; background: var(--white); box-shadow: var(--shadow); display: grid; place-items: center; color: var(--ink); text-decoration: none; animation: cart-in .35s ease; }
+.cart[hidden] { display: none; }
+.cart svg { width: 22px; height: 22px; }
+.cart b { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--blue); color: var(--white); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+@keyframes cart-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cart { animation: none; } }
 .logo { font-weight: 600; font-size: 20px; letter-spacing: -0.02em; text-decoration: none; }
 .menu { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 80px); left: var(--gut); width: min(320px, calc(100vw - 40px)); background: var(--white); border-radius: 22px; box-shadow: 0 20px 60px rgb(16 50 79 / .18); padding: 10px; display: grid; gap: 2px; }
 .menu[hidden] { display: none; }
@@ -154,6 +160,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     </button>
     <a class="logo" href="#top">Horclean</a>
+    <a class="cart" id="cart" href="#contact" aria-label="Voir mon choix : 1 abonnement choisi" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg>
+      <b>1</b>
+    </a>
   </div>
 </header>
 <nav class="menu" id="menu" aria-label="Abonnements" hidden>
@@ -278,6 +288,7 @@ const choiceEl = document.getElementById("choice");
 document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
   chosen = b.dataset.choice;
+  const cart = document.getElementById("cart"); cart.hidden = false; cart.setAttribute("title", chosen);
   choiceEl.innerHTML = "Votre choix : <b></b>"; choiceEl.querySelector("b").textContent = chosen;
 }));
 const form = document.getElementById("form"), input = document.getElementById("reach"), err = document.getElementById("reach-err"), status = document.getElementById("status");
