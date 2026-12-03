@@ -61,7 +61,7 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .stick{position:sticky;bottom:0;padding:14px 0 4px;background:linear-gradient(transparent,var(--bg) 30%)}
 /* Cartes */
 .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px}
-.flip{perspective:1400px;height:min(62vh,440px);touch-action:pan-y}
+.flip{perspective:1400px;height:min(54vh,420px);touch-action:pan-y}
 .fc{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;cursor:pointer}
 .fc.on{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:28px;box-shadow:0 18px 40px -22px rgba(19,35,58,.4);display:grid;place-items:center;padding:28px;text-align:center;font-size:clamp(24px,6vw,32px);line-height:1.3;overflow-wrap:anywhere;overflow:auto}
@@ -73,6 +73,19 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .tog{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:99px;font-size:14px;color:var(--mute)}
 .tog.on{background:var(--blue2);color:var(--blue)}
 .tog svg{width:18px;height:18px}
+/* Glisser */
+.drag{position:relative;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.drag .face{transition:border-color .15s}
+.drag.y .face{border:3px solid var(--ok)}.drag.n .face{border:3px solid var(--ko)}
+.stamp{position:absolute;top:18px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:15px;opacity:0;transition:opacity .15s;pointer-events:none}
+.s-yes{right:18px;background:var(--okbg);color:var(--ok)}.s-no{left:18px;background:var(--kobg);color:var(--ko)}
+.drag.y .s-yes,.drag.n .s-no{opacity:1}
+.cnt{display:flex;align-items:center;justify-content:space-between}
+.pill.no{background:var(--kobg);color:var(--ko)}.pill.yes{background:var(--okbg);color:var(--ok)}
+.nav .big-no{color:var(--ko)}.nav .big-yes{color:var(--ok)}
+.nav .big-no svg,.nav .big-yes svg{width:28px;height:28px}
+.sum em.ko{color:var(--ko)}
+.score{font-size:64px;line-height:1;font-weight:700;color:var(--blue);margin:6px 0 0}
 /* Apprendre */
 .lp{display:flex;align-items:center;gap:10px;flex:1}
 .lp .prog{flex:1;height:12px}
@@ -141,6 +154,9 @@ const I={
  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
  shuf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 20L20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/></svg>',
  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>',
+ undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
 
@@ -189,9 +205,10 @@ function listView(id){
     <div class="modes">
       <button class="mode" data-flash ${n?'':'disabled'}>${I.cards}Cartes</button>
       <button class="mode" data-learn ${n?'':'disabled'}>${I.learn}Apprendre</button>
+      <button class="mode" data-test ${n?'':'disabled'}>${I.test}Test</button>
     </div>
     <div class="box" style="margin-top:18px;padding:16px 18px">
-      <p class="small mute" style="margin-bottom:10px">Dans « Apprendre », la question est en :</p>
+      <p class="small mute" style="margin-bottom:10px">Dans « Apprendre » et « Test », la question est en :</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="tog ${l.ask!=='t'?'on':''}" data-ask="d">Français → écrire l'anglais</button>
         <button class="tog ${l.ask==='t'?'on':''}" data-ask="t">Anglais → écrire le français</button>
@@ -202,7 +219,7 @@ function listView(id){
     ${a?`<button class="btn ghost" style="margin-top:22px" data-reset>Recommencer l'apprentissage à zéro</button>`:''}
   </div>`);
   on('[data-back]',home);on('[data-edit]',()=>editor(id));
-  on('[data-flash]',()=>flash(id));on('[data-learn]',()=>learn(id));
+  on('[data-flash]',()=>flash(id));on('[data-learn]',()=>learn(id));on('[data-test]',()=>test(id));
   on('[data-ask]',e=>{l.ask=e.currentTarget.dataset.ask;save();listView(id)});
   on('[data-reset]',()=>confirmBox("Remettre toutes les cartes de cette liste à « pas encore apprise » ?","Recommencer",()=>{l.cards.forEach(c=>c.s=0);save();listView(id)}));
 }
@@ -263,41 +280,94 @@ function editor(id){
 }
 
 // ---------- Mode Cartes ----------
+// Glisser à droite = je sais ; à gauche = à revoir (revient dans la série suivante).
+const SERIES=10;
 function flash(id){
-  const l=L(id);let order=l.cards.slice(),i=0,mix=false,frontD=false;
+  const l=L(id);S.last=id;save();
+  let frontD=false,series=[],i=0,hist=[];
+  const start=()=>{
+    const todo=l.cards.filter(c=>!c.k);
+    if(!todo.length)return allKnown();
+    series=[...shuffle(todo.filter(c=>c.fm)),...shuffle(todo.filter(c=>!c.fm))].slice(0,SERIES);
+    i=0;hist=[];draw();
+  };
+  const known=()=>l.cards.filter(c=>c.k).length;
   const draw=()=>{
-    const c=order[i],front=frontD?c.d:c.t,back=frontD?c.t:c.d;
+    if(i>=series.length)return sum();
+    const c=series[i],front=frontD?c.d:c.t,back=frontD?c.t:c.d;
+    const yes=hist.filter(h=>h.ok).length,no=hist.length-yes;
     show(`<div style="display:flex;flex-direction:column;flex:1">
-      <div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button><span style="font-weight:600">${i+1} / ${order.length}</span><span style="width:46px"></span></div>
-      <div class="prog" style="height:6px"><b style="width:${(i+1)/order.length*100}%"></b></div>
+      <div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button><span style="font-weight:600">${i+1} / ${series.length}</span><button class="ic" data-undo aria-label="Annuler la dernière carte" ${hist.length?'':'disabled style="opacity:.3"'}>${I.undo}</button></div>
+      <div class="cnt"><span class="pill no">${no}</span><span class="mute small">À revoir · Je sais</span><span class="pill yes">${yes}</span></div>
       <div class="stage">
-        <div class="flip" id="flip"><div class="fc" id="fc">
-          <div class="face"><small>${frontD?'Français':'Anglais'}</small>${esc(front)}</div>
-          <div class="face back"><small>${frontD?'Anglais':'Français'}</small>${esc(back)}</div>
-        </div></div>
-        <p class="mute small" style="text-align:center">Touche la carte pour la retourner</p>
-        <div class="nav">
-          <button class="ic" data-prev aria-label="Carte précédente" ${i?'':'disabled'}>${I.left}</button>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
-            <button class="tog ${mix?'on':''}" data-mix>${I.shuf}Mélanger</button>
-            <button class="tog ${frontD?'on':''}" data-side>${I.swap}Inverser</button>
+        <div class="flip" id="flip"><div class="drag" id="drag">
+          <div class="fc" id="fc">
+            <div class="face"><small>${frontD?'Français':'Anglais'}</small>${esc(front)}</div>
+            <div class="face back"><small>${frontD?'Anglais':'Français'}</small>${esc(back)}</div>
           </div>
-          <button class="ic" data-next aria-label="Carte suivante" ${i<order.length-1?'':'disabled'}>${I.right}</button>
+          <span class="stamp s-no">À revoir</span><span class="stamp s-yes">Je sais</span>
+        </div></div>
+        <p class="mute small" style="text-align:center">Touche pour retourner. Glisse à droite si tu sais, à gauche si tu ne sais pas.</p>
+        <div class="nav">
+          <button class="ic big-no" data-no aria-label="À revoir">${I.x}</button>
+          <button class="tog ${frontD?'on':''}" data-side>${I.swap}Français d'abord</button>
+          <button class="ic big-yes" data-yes aria-label="Je sais">${I.check}</button>
         </div>
       </div></div>`,e=>{
-        if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);
+        if(e.key==='ArrowRight')decide(true);else if(e.key==='ArrowLeft')decide(false);
         else if(e.key===' '||e.key==='Enter'){e.preventDefault();turn()}else if(e.key==='Escape')listView(id)});
-    const fc=document.getElementById('fc'),turn=()=>fc.classList.toggle('on');
-    fc.addEventListener('click',turn);
-    let x0=null;const fl=document.getElementById('flip');
-    fl.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
-    fl.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){go(dx<0?1:-1)}});
-    on('[data-back]',()=>listView(id));on('[data-prev]',()=>go(-1));on('[data-next]',()=>go(1));
-    on('[data-mix]',()=>{mix=!mix;order=mix?shuffle(l.cards):l.cards.slice();i=0;draw()});
-    on('[data-side]',()=>{frontD=!frontD;draw()});
+    const fc=document.getElementById('fc'),dr=document.getElementById('drag');
+    const turn=()=>fc.classList.toggle('on');
+    let x0=null,dx=0;
+    dr.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;dr.setPointerCapture(e.pointerId);dr.style.transition='none'});
+    dr.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;dr.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;dr.classList.toggle('y',dx>40);dr.classList.toggle('n',dx<-40)});
+    const end=()=>{if(x0===null)return;x0=null;
+      if(Math.abs(dx)<6){dr.style.transform='';turn();return}
+      if(Math.abs(dx)>90)return decide(dx>0);
+      dr.style.transition='transform .25s';dr.style.transform='';dr.classList.remove('y','n')};
+    dr.addEventListener('pointerup',end);dr.addEventListener('pointercancel',end);
+    on('[data-back]',()=>listView(id));on('[data-yes]',()=>decide(true));on('[data-no]',()=>decide(false));
+    on('[data-undo]',undo);on('[data-side]',()=>{frontD=!frontD;draw()});
   };
-  const go=d=>{const j=i+d;if(j>=0&&j<order.length){i=j;draw()}};
-  draw();
+  let busy=false;
+  const decide=ok=>{
+    if(busy||i>=series.length)return;busy=true;
+    const c=series[i];hist.push({c,k:c.k,fm:c.fm,ok});
+    if(ok){c.k=1;c.fm=0}else c.fm=1;
+    save();
+    const dr=document.getElementById('drag');
+    if(dr){dr.classList.toggle('y',ok);dr.classList.toggle('n',!ok);dr.style.transition='transform .3s ease-in';dr.style.transform=`translateX(${ok?'':'-'}130vw) rotate(${ok?'':'-'}22deg)`}
+    setTimeout(()=>{busy=false;i++;draw()},260);
+  };
+  const undo=()=>{const h=hist.pop();if(!h)return;h.c.k=h.k;h.c.fm=h.fm;save();i--;draw()};
+  const sum=()=>{
+    const yes=hist.filter(h=>h.ok).length,no=hist.length-yes;
+    if(!l.cards.some(c=>!c.k))return allKnown();
+    show(`<div style="display:flex;flex-direction:column;flex:1">
+      <div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button><span></span><span style="width:46px"></span></div>
+      <h1>Série terminée</h1>
+      <p class="mute" style="margin-top:8px">Tu connais ${known()} carte${known()>1?'s':''} sur ${l.cards.length}.</p>
+      <div class="sum">
+        <div><span>Je sais</span><em>${yes}</em></div>
+        <div><span>À revoir</span><em class="ko">${no}</em></div>
+      </div>
+      ${no?`<p class="mute small">Les ${plural(no,'carte')} à revoir reviennent au début de la prochaine série.</p>`:''}
+      <div style="flex:1"></div>
+      <button class="btn" data-more>Série suivante</button>
+      <button class="btn ghost" style="margin-top:10px" data-back>Arrêter pour l'instant</button>
+    </div>`,e=>{if(e.key==='Enter')start();if(e.key==='Escape')listView(id)});
+    on('[data-more]',start);on('[data-back]',()=>listView(id));
+  };
+  const allKnown=()=>{
+    show(`<div style="display:flex;flex-direction:column;flex:1;justify-content:center;text-align:center;gap:10px">
+      <p class="big">🎉</p><h1>Tu connais toutes les cartes !</h1>
+      <p class="mute">Passe au mode Apprendre ou au Test pour vérifier.</p>
+      <button class="btn" style="margin-top:24px" data-again>Recommencer les cartes</button>
+      <button class="btn ghost" data-back>Retour à la liste</button>
+    </div>`);
+    on('[data-again]',()=>{l.cards.forEach(c=>{c.k=0;c.fm=0});save();start()});on('[data-back]',()=>listView(id));
+  };
+  start();
 }
 
 // ---------- Mode Apprendre ----------
@@ -311,102 +381,138 @@ function check(input,answer){
   if(vs.some(v=>v.length>=5&&lev(v,a)<=1))return 'almost';
   return 'ko';
 }
-const ROUND=7;
-function learn(id){
-  const l=L(id);S.last=id;save();
-  const Q=c=>l.ask==='t'?c.t:c.d, A=c=>l.ask==='t'?c.d:c.t;
-  let queue=[],round=[],res={};
-  const start=()=>{
-    const todo=l.cards.filter(c=>c.s<2);
-    if(!todo.length)return done();
-    const pool=[...shuffle(todo.filter(c=>c.s===1)),...shuffle(todo.filter(c=>c.s===0))];
-    round=pool.slice(0,ROUND);queue=round.slice();res={};ask();
-  };
-  const top=()=>{const n=l.cards.length,a=learned(l);return `<div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button>
-    <div class="lp"><span class="pill a">${a}</span><div class="prog"><b style="width:${n?a/n*100:0}%;background:var(--ok)"></b></div><span class="pill b">${n}</span></div></div>`};
-  const keys=e=>{if(e.key==='Escape')listView(id)};
-  const ask=()=>{
-    if(!queue.length)return summary();
-    const c=queue[0];
-    if(c.s===0&&l.cards.length>=2)mcq(c);else write(c);
-  };
-  const after=(c,ok)=>{
-    queue.shift();
-    if(ok){c.s=Math.min(2,c.s+1);res[c.id]=res[c.id]||'ok'}
-    else{res[c.id]='retry';queue.splice(Math.min(queue.length,2+Math.floor(Math.random()*2)),0,c)}
-    save();
-  };
-  const mcq=c=>{
-    const others=shuffle(l.cards.filter(x=>x.id!==c.id&&norm(A(x))!==norm(A(c)))).slice(0,3);
+const Qof=(l,c)=>l.ask==='t'?c.t:c.d, Aof=(l,c)=>l.ask==='t'?c.d:c.t;
+
+// Une question (choix multiple ou à écrire). Appelle done(true/false) quand on passe à la suite.
+function question(l,c,type,head,done,close){
+  const Q=Qof(l,c),A=Aof(l,c);
+  const keyEsc=e=>{if(e.key==='Escape')close()};
+  if(type==='mcq'){
+    const others=shuffle(l.cards.filter(x=>x.id!==c.id&&norm(Aof(l,x))!==norm(A))).slice(0,3);
     const opts=shuffle([c,...others]);let locked=false;
-    show(`<div>${top()}
+    show(`<div>${head}
       <p class="kind"><span class="tag">Choix multiple</span></p>
-      <p class="q">${esc(Q(c))}</p>
+      <p class="q">${esc(Q)}</p>
       <p class="kind">Choisis la bonne réponse</p>
-      <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="n">${k+1}</span><span>${esc(A(o))}</span></button>`).join('')}</div>
+      <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="n">${k+1}</span><span>${esc(Aof(l,o))}</span></button>`).join('')}</div>
       <div id="fb"></div>
       <div class="acts" id="acts"><span></span><button class="link" data-idk>Je ne sais pas ?</button></div>
-    </div>`,e=>{keys(e);const k=+e.key-1;if(!locked&&k>=0&&k<opts.length)pick(k);else if(locked&&e.key==='Enter')document.querySelector('[data-next]')?.click()});
+    </div>`,e=>{keyEsc(e);const k=+e.key-1;if(!locked&&k>=0&&k<opts.length)pick(k);else if(locked&&e.key==='Enter')app.querySelector('[data-next]')?.click()});
     const btns=[...app.querySelectorAll('.opt')];
     const pick=k=>{
       if(locked)return;locked=true;btns.forEach(b=>b.disabled=true);
       const good=opts.findIndex(o=>o.id===c.id),ok=k===good;
       btns[good].classList.add('ok');if(k>=0&&!ok)btns[k].classList.add('ko');
-      after(c,ok);
-      if(ok){document.getElementById('fb').innerHTML='<div class="fb ok"><b>Bravo !</b>C\'est la bonne réponse.</div>';document.getElementById('acts').innerHTML='';setTimeout(ask,900)}
-      else{document.getElementById('fb').innerHTML=`<div class="fb ko"><b>${k<0?'Pas grave, la voici :':'Pas tout à fait…'}</b>Bonne réponse : <span class="ans">${esc(A(c))}</span></div>`;
-        document.getElementById('acts').innerHTML='<span></span><button class="btn sm" data-next>Continuer</button>';on('[data-next]',ask);document.querySelector('[data-next]').focus()}
+      if(ok){document.getElementById('fb').innerHTML='<div class="fb ok"><b>Bravo !</b>C\'est la bonne réponse.</div>';document.getElementById('acts').innerHTML='';setTimeout(()=>done(true),900)}
+      else{document.getElementById('fb').innerHTML=`<div class="fb ko"><b>${k<0?'Pas grave, la voici :':'Pas tout à fait…'}</b>Bonne réponse : <span class="ans">${esc(A)}</span></div>`;
+        document.getElementById('acts').innerHTML='<span></span><button class="btn sm" data-next>Continuer</button>';on('[data-next]',()=>done(false));app.querySelector('[data-next]').focus()}
     };
     btns.forEach((b,k)=>b.addEventListener('click',()=>pick(k)));
-    on('[data-idk]',()=>pick(-1));on('[data-back]',()=>listView(id));
+    on('[data-idk]',()=>pick(-1));on('[data-back]',close);
+    return;
+  }
+  let locked=false;
+  show(`<div>${head}
+    <p class="kind"><span class="tag">À écrire</span></p>
+    <p class="q">${esc(Q)}</p>
+    <p class="kind">Écris la réponse en ${l.ask==='t'?'français':'anglais'}</p>
+    <form id="wf" autocomplete="off"><input type="text" id="ans" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse" aria-label="Ta réponse">
+    <div id="fb"></div>
+    <div class="acts" id="acts"><button type="button" class="link" data-idk>Je ne sais pas ?</button><button class="btn sm">Vérifier</button></div></form>
+  </div>`,keyEsc);
+  const inp=document.getElementById('ans');inp.focus();
+  const res=(kind,val)=>{
+    locked=true;inp.disabled=true;const fb=document.getElementById('fb'),acts=document.getElementById('acts');
+    if(kind==='ok'){fb.innerHTML='<div class="fb ok"><b>Parfait !</b>C\'est juste.</div>';acts.innerHTML='';setTimeout(()=>done(true),900);return}
+    if(kind==='almost'){fb.innerHTML=`<div class="fb ok"><b>Presque parfait !</b>On l'écrit : <span class="ans">${esc(A)}</span></div>`;acts.innerHTML='<span></span><button type="button" class="btn sm" data-next>Continuer</button>';on('[data-next]',()=>done(true));app.querySelector('[data-next]').focus();return}
+    fb.innerHTML=`<div class="fb ko"><b>${val?'Pas encore…':'Pas grave, la voici :'}</b>${val?`Ta réponse : ${esc(val)}<br>`:''}Bonne réponse : <span class="ans">${esc(A)}</span></div>`;
+    acts.innerHTML=`${val?'<button type="button" class="link" data-right>J\'avais raison</button>':'<span></span>'}<button type="button" class="btn sm" data-next>Continuer</button>`;
+    on('[data-next]',()=>done(false));on('[data-right]',()=>done(true));
+    app.querySelector('[data-next]').focus();
   };
-  const write=c=>{
-    let locked=false;
-    show(`<div>${top()}
-      <p class="kind"><span class="tag">À écrire</span></p>
-      <p class="q">${esc(Q(c))}</p>
-      <p class="kind">Écris la réponse en ${l.ask==='t'?'français':'anglais'}</p>
-      <form id="wf" autocomplete="off"><input type="text" id="ans" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse" aria-label="Ta réponse">
-      <div id="fb"></div>
-      <div class="acts" id="acts"><button type="button" class="link" data-idk>Je ne sais pas ?</button><button class="btn sm">Vérifier</button></div></form>
-    </div>`,keys);
-    const inp=document.getElementById('ans');inp.focus();
-    const res2=(kind,val)=>{
-      locked=true;inp.disabled=true;const fb=document.getElementById('fb'),acts=document.getElementById('acts');
-      if(kind==='ok'){after(c,true);fb.innerHTML='<div class="fb ok"><b>Parfait !</b>C\'est juste.</div>';acts.innerHTML='';setTimeout(ask,900);return}
-      if(kind==='almost'){after(c,true);fb.innerHTML=`<div class="fb ok"><b>Presque parfait !</b>On l'écrit : <span class="ans">${esc(A(c))}</span></div>`;acts.innerHTML='<span></span><button type="button" class="btn sm" data-next>Continuer</button>';on('[data-next]',ask);app.querySelector('[data-next]').focus();return}
-      fb.innerHTML=`<div class="fb ko"><b>${val?'Pas encore…':'Pas grave, la voici :'}</b>${val?`Ta réponse : ${esc(val)}<br>`:''}Bonne réponse : <span class="ans">${esc(A(c))}</span></div>`;
-      acts.innerHTML=`${val?'<button type="button" class="link" data-right>J\'avais raison</button>':'<span></span>'}<button type="button" class="btn sm" data-next>Continuer</button>`;
-      on('[data-next]',()=>{after(c,false);ask()});
-      on('[data-right]',()=>{after(c,true);ask()});
-      app.querySelector('[data-next]').focus();
-    };
-    document.getElementById('wf').addEventListener('submit',e=>{e.preventDefault();if(locked)return;const v=inp.value.trim();if(!v){inp.focus();return}res2(check(v,A(c)),v)});
-    on('[data-idk]',()=>{if(!locked)res2('ko','')});on('[data-back]',()=>listView(id));
+  document.getElementById('wf').addEventListener('submit',e=>{e.preventDefault();if(locked)return;const v=inp.value.trim();if(!v){inp.focus();return}res(check(v,A),v)});
+  on('[data-idk]',()=>{if(!locked)res('ko','')});on('[data-back]',close);
+}
+
+// Séries de 10 questions, dans le désordre. Une carte ratée revient au début de la série suivante.
+function learn(id){
+  const l=L(id);S.last=id;save();
+  let queue=[],round=[],res={};
+  const close=()=>listView(id);
+  const start=()=>{
+    const todo=l.cards.filter(c=>c.s<2);
+    if(!todo.length)return done();
+    round=[...shuffle(todo.filter(c=>c.m)),...shuffle(todo.filter(c=>!c.m))].slice(0,SERIES);
+    queue=round.slice();res={};next();
+  };
+  const top=()=>{const n=l.cards.length,a=learned(l),pos=round.length-queue.length;return `<div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button>
+    <div class="lp"><span class="pill a" title="Cartes apprises">${a}</span><div class="prog"><b style="width:${n?a/n*100:0}%;background:var(--ok)"></b></div><span class="pill b" title="Total">${n}</span></div></div>
+    <p class="mute small" style="text-align:center;margin-top:-4px">Question ${pos} sur ${round.length}</p>`};
+  const next=()=>{
+    if(!queue.length)return summary();
+    const c=queue.shift();
+    question(l,c,c.s===0&&l.cards.length>=2?'mcq':'write',top(),ok=>{
+      if(ok){c.s=Math.min(2,c.s+1);c.m=0;res[c.id]='ok'}else{c.m=1;res[c.id]='ko'}
+      save();next();
+    },close);
   };
   const summary=()=>{
     if(l.cards.every(c=>c.s>=2))return done();
-    const a=learned(l),n=l.cards.length;
-    show(`<div style="display:flex;flex-direction:column;flex:1">${top()}
-      <div style="margin-top:20px"><h1>Bien joué !</h1><p class="mute" style="margin-top:8px">Tu as appris ${a} carte${a>1?'s':''} sur ${n}. Voici cette série :</p></div>
-      <div class="sum">${round.map(c=>`<div><span style="overflow-wrap:anywhere">${esc(c.t)}</span>${c.s>=2?'<em>Apprise ✓</em>':'<em class="mid">En cours</em>'}</div>`).join('')}</div>
+    const a=learned(l),n=l.cards.length,ko=round.filter(c=>res[c.id]==='ko').length;
+    show(`<div style="display:flex;flex-direction:column;flex:1"><div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button></div>
+      <h1>Bien joué !</h1><p class="mute" style="margin-top:8px">Tu as appris ${a} carte${a>1?'s':''} sur ${n}. Voici cette série :</p>
+      <div class="sum">${round.map(c=>`<div><span style="overflow-wrap:anywhere">${esc(c.t)}</span>${res[c.id]==='ko'?'<em class="ko">À revoir</em>':c.s>=2?'<em>Apprise ✓</em>':'<em class="mid">À écrire ensuite</em>'}</div>`).join('')}</div>
+      ${ko?`<p class="mute small">Les ${plural(ko,'carte')} « à revoir » reviennent au début de la prochaine série.</p>`:''}
       <div style="flex:1"></div>
-      <button class="btn" data-more>Continuer</button>
+      <button class="btn" style="margin-top:16px" data-more>Série suivante</button>
       <button class="btn ghost" style="margin-top:10px" data-back>Arrêter pour l'instant</button>
-    </div>`,e=>{keys(e);if(e.key==='Enter')start()});
-    on('[data-more]',start);on('[data-back]',()=>listView(id));
+    </div>`,e=>{if(e.key==='Enter')start();if(e.key==='Escape')close()});
+    on('[data-more]',start);on('[data-back]',close);
   };
   const done=()=>{
     show(`<div style="display:flex;flex-direction:column;flex:1;justify-content:center;text-align:center;gap:10px">
       <p class="big">🎉</p><h1>Tout est appris !</h1>
       <p class="mute">Tu connais les ${plural(l.cards.length,'carte')} de « ${esc(l.title)} ».</p>
-      <button class="btn" style="margin-top:24px" data-again>Recommencer à zéro</button>
+      <button class="btn" style="margin-top:24px" data-test>Faire un test</button>
+      <button class="btn ghost" data-again>Recommencer à zéro</button>
       <button class="btn ghost" data-back>Retour à la liste</button>
-    </div>`,keys);
-    on('[data-again]',()=>{l.cards.forEach(c=>c.s=0);save();start()});on('[data-back]',()=>listView(id));
+    </div>`);
+    on('[data-test]',()=>test(id));on('[data-again]',()=>{l.cards.forEach(c=>{c.s=0;c.m=0});save();start()});on('[data-back]',close);
   };
   start();
 }
+
+// ---------- Mode Test ----------
+// 20 questions au hasard (moins si la liste est petite), mélange de choix multiple et d'écrit, note à la fin.
+const TEST=20;
+function test(id,only){
+  const l=L(id);S.last=id;save();
+  const cards=only||shuffle(l.cards).slice(0,TEST);
+  let i=0,wrong=[];
+  const close=()=>listView(id);
+  const next=()=>{
+    if(i>=cards.length)return end();
+    const c=cards[i];
+    const head=`<div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button>
+      <div class="lp"><div class="prog"><b style="width:${i/cards.length*100}%"></b></div><span class="pill b">${i+1}/${cards.length}</span></div></div>`;
+    question(l,c,l.cards.length>=2&&Math.random()<.5?'mcq':'write',head,ok=>{if(!ok)wrong.push(c);i++;next()},close);
+  };
+  const end=()=>{
+    const n=cards.length,good=n-wrong.length,pc=Math.round(good/n*100);
+    show(`<div style="display:flex;flex-direction:column;flex:1"><div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button></div>
+      <p class="mute">Ta note</p><p class="score">${good} / ${n}</p>
+      <p style="font-size:18px;font-weight:600;margin-top:6px">${pc===100?'Parfait, aucune erreur !':pc>=80?'Très bien !':pc>=50?'Pas mal, continue !':'Il faut encore réviser, courage !'}</p>
+      ${wrong.length?`<h2>Tes erreurs (${wrong.length})</h2><div class="terms">${wrong.map(c=>`<div class="term"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}</div>`:''}
+      <div style="flex:1"></div>
+      ${wrong.length?`<button class="btn" style="margin-top:20px" data-err>Refaire seulement mes erreurs</button>`:''}
+      <button class="btn ${wrong.length?'ghost':''}" style="margin-top:10px" data-again>Nouveau test</button>
+      <button class="btn ghost" style="margin-top:10px" data-back>Retour à la liste</button>
+    </div>`);
+    on('[data-err]',()=>test(id,shuffle(wrong)));on('[data-again]',()=>test(id));on('[data-back]',close);
+  };
+  next();
+}
+
 
 home();
 }
