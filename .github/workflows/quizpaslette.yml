@@ -1,0 +1,23 @@
+name: Mettre en ligne quiz(pas)lette
+on:
+  push:
+    branches: [claude/brave-curie-85njxm]
+    paths: ["sites/quizpaslette/**", ".github/workflows/quizpaslette.yml"]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Préparer les fichiers publics
+        run: mkdir dist && cd sites/quizpaslette && cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png ../../dist/
+      - name: Envoyer sur Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 75accf69319d29822753587d540c97c4
+        run: npx -y wrangler@3.114.0 pages deploy dist --project-name quizpaslette --branch main --commit-dirty=true
+      - name: Rediriger l'ancienne adresse (mes-cartes) vers la nouvelle
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 75accf69319d29822753587d540c97c4
+        run: mkdir old && echo "/* https://quizpaslette.pages.dev/:splat 301" > old/_redirects && npx -y wrangler@3.114.0 pages deploy old --project-name mes-cartes --branch main --commit-dirty=true

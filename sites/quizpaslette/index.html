@@ -9,8 +9,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mes cartes">
-<title>Mes cartes</title>
+<meta name="apple-mobile-web-app-title" content="quiz(pas)lette">
+<title>quiz(pas)lette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -137,11 +137,31 @@ let S={lists:[],last:null};
 const uid=()=>Math.random().toString(36).slice(2,10);
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-if(!S.lists.length&&!S.seeded){
-  const ex=[["saving up","mettre de l'argent de côté, économiser"],["to give up","abandonner, arrêter"],["to set up","installer, mettre en place"],["to show up","arriver, se présenter"],["to look forward to","avoir hâte de"],["to run out of","ne plus avoir de, manquer de"],["to get along with","bien s'entendre avec"],["to figure out","comprendre, trouver la solution"]];
-  S.lists.push({id:uid(),title:"Exemple (à supprimer)",cards:ex.map(([t,d])=>({id:uid(),t,d,s:0}))});
-  S.seeded=true;S.last=S.lists[0].id;save();
+// Listes toutes prêtes. Si on ajoute des cartes plus tard (v plus grand), elles s'ajoutent sans toucher aux autres.
+const BUNDLES=[{id:'anglais-australie',v:1,title:'anglais australie',cards:[
+ ["come down","diminuer"],["shopped around","comparer les prix"],["getting over","surmonter"],["pay back","rembourser"],["live on","vivre de"],
+ ["paid off","se rembourser"],["cut back on","réduire, diminuer"],["wages","salaire"],["come down","diminuer"],
+ ["getting over","venir à bout de"],["getting over","se remettre de (récupérer d'une maladie)"],
+ ["leave out","omettre"],["flu","grippe"],["thief","un voleur"],["this","ce (ici)"],["these","ceux-ci (ici)"],["that","ça (là-bas)"],["those","ces"],
+ ["yelling","crier (à qqn)"],["flood","inondation"],["rotten","pourri"],["melting","fondre"],
+ ["stamp","un timbre"],["headache","mal de tête"],["bruise","un bleu"],["dizzy","étourdi"],["ache","faire mal"],
+ ["inquire","se renseigner"],["go to a place","aller à"],
+ ["he wanted to know what my favorite alcohol was","À mettre au discours indirect : « What is your favorite alcohol? » (Quel est ton alcool préféré ?)"],
+ ["take up a hobby / a sport","commencer un hobby, un sport"],["the reason why","la raison pour laquelle, la raison qui fait que"]
+]}];
+S.bundles=S.bundles||{};
+// L'ancienne liste d'exemple disparaît si on n'y a pas touché.
+S.lists=S.lists.filter(l=>!(l.title==='Exemple (à supprimer)'&&l.cards.every(c=>!c.s&&!c.k)));
+for(const b of BUNDLES){
+  const seen=S.bundles[b.id]||0;if(seen>=b.v)continue;
+  let l=S.lists.find(x=>x.id===b.id);
+  if(!l&&!seen){l={id:b.id,title:b.title,cards:[]};S.lists.unshift(l);S.last=b.id}
+  if(l){const have={};l.cards.forEach(c=>{const k=c.t+'|'+c.d;have[k]=(have[k]||0)+1});
+    b.cards.forEach(([t,d])=>{const k=t+'|'+d;if(have[k])have[k]--;else l.cards.push({id:uid(),t,d,s:0})})}
+  S.bundles[b.id]=b.v;
 }
+if(S.last&&!S.lists.find(l=>l.id===S.last))S.last=S.lists[0]?.id||null;
+save();
 const L=id=>S.lists.find(l=>l.id===id);
 const learned=l=>l.cards.filter(c=>c.s>=2).length;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -184,7 +204,7 @@ function home(){
   const last=L(S.last)||S.lists[0];
   const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="thumb">${I.cards}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${p} % appris</span></span></button>`};
   show(`<div>
-    <div class="bar"><h1>Mes cartes</h1><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
+    <div class="bar"><h1>quiz(pas)lette</h1><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
     ${last?`<h2 style="margin-top:10px">Reprends où tu en étais</h2>
     <div class="box"><p style="font-size:20px;font-weight:600;overflow-wrap:anywhere">${esc(last.title)}</p>
       <div class="prog" style="margin:22px 0 10px"><b style="width:${last.cards.length?learned(last)/last.cards.length*100:0}%"></b></div>

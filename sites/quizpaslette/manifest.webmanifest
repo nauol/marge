@@ -1,6 +1,6 @@
 {
-  "name": "Mes cartes",
-  "short_name": "Mes cartes",
+  "name": "quiz(pas)lette",
+  "short_name": "quiz(pas)lette",
   "description": "Révise tes listes de mots avec des cartes, des questions et des tests.",
   "lang": "fr",
   "start_url": "./",
