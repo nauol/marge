@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf3ff">
+<title>Mes cartes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE : calme, clair, encourageant. IDEA : un paquet de cartes de révision.
+   PICTURE : la carte (ou la question) elle-même, grande, au centre.
+   COLOUR and TYPE : blanc + bleu (style « Ciel doux », comme Horclean), police Sora.
+   LAYOUT : une colonne de 560px max, pensée pour le téléphone. */
+:root{color-scheme:light;--bg:#f6f9fe;--card:#fff;--ink:#13233a;--mute:#5c6f8a;--line:#dbe6f5;--blue:#2f7cf6;--blue2:#e3efff;--ok:#16895c;--okbg:#e5f6ee;--ko:#c93a2e;--kobg:#fdecea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(180deg,#eaf3ff 0,var(--bg) 320px) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+h1{font-size:26px;line-height:1.15;margin:0;font-weight:700}
+h2{font-size:19px;margin:28px 0 12px;font-weight:600}
+p{margin:0}
+.mute{color:var(--mute)}.small{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin-bottom:14px}
+.ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic:hover{background:var(--blue2)}
+.ic svg{width:24px;height:24px}
+.ic.fill{background:#fff;box-shadow:0 4px 14px -6px rgba(19,35,58,.25)}
+.btn{display:block;width:100%;padding:15px 20px;border-radius:99px;background:var(--blue);color:#fff;font-weight:600;font-size:17px;text-align:center;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--line)}
+.btn.sm{display:inline-block;width:auto;padding:10px 18px;font-size:15px}
+.box{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 10px 30px -18px rgba(19,35,58,.3)}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
+.row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:#fff;border:1.5px solid var(--line);width:100%;text-align:left;margin-bottom:10px}
+.row:hover{border-color:var(--blue)}
+.thumb{width:52px;height:52px;border-radius:14px;background:var(--blue2);display:grid;place-items:center;flex:none;color:var(--blue)}
+.thumb svg{width:26px;height:26px}
+.row .t{font-weight:600;overflow-wrap:anywhere}
+.modes{display:grid;gap:10px;margin-top:18px}
+.mode{display:flex;align-items:center;gap:16px;padding:18px;border-radius:18px;background:#fff;box-shadow:0 6px 18px -12px rgba(19,35,58,.35);font-size:18px;font-weight:600;text-align:left}
+.mode svg{width:30px;height:30px;color:var(--blue);flex:none}
+.terms{display:grid;gap:8px}
+.term{background:#fff;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:15px}
+.term b{font-weight:600;overflow-wrap:anywhere}.term span{color:var(--mute);overflow-wrap:anywhere}
+.empty{text-align:center;padding:40px 10px}
+/* Éditeur */
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 6px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{resize:vertical;min-height:150px}
+.ed{background:#fff;border-radius:16px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;margin-bottom:8px}
+.ed input{border-radius:10px;padding:10px 12px}
+.ed .del{width:40px;height:40px;border-radius:50%;color:var(--mute);display:grid;place-items:center}
+.ed .del:hover{background:var(--kobg);color:var(--ko)}
+.hint{font-size:14px;color:var(--mute);margin-top:8px}
+details{margin-top:18px;background:#fff;border-radius:16px;padding:14px 16px}
+summary{font-weight:600;cursor:pointer;color:var(--blue)}
+.stick{position:sticky;bottom:0;padding:14px 0 4px;background:linear-gradient(transparent,var(--bg) 30%)}
+/* Cartes */
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.flip{perspective:1400px;height:min(62vh,440px);touch-action:pan-y}
+.fc{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;cursor:pointer}
+.fc.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:28px;box-shadow:0 18px 40px -22px rgba(19,35,58,.4);display:grid;place-items:center;padding:28px;text-align:center;font-size:clamp(24px,6vw,32px);line-height:1.3;overflow-wrap:anywhere;overflow:auto}
+.face.back{transform:rotateY(180deg);background:#fbfdff;border:2px solid var(--blue2)}
+.face small{position:absolute;top:18px;left:0;right:0;font-size:13px;color:var(--mute)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav .ic{background:#fff;width:56px;height:56px;box-shadow:0 4px 14px -6px rgba(19,35,58,.25)}
+.nav .ic:disabled{opacity:.35}
+.tog{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:99px;font-size:14px;color:var(--mute)}
+.tog.on{background:var(--blue2);color:var(--blue)}
+.tog svg{width:18px;height:18px}
+/* Apprendre */
+.lp{display:flex;align-items:center;gap:10px;flex:1}
+.lp .prog{flex:1;height:12px}
+.pill{min-width:44px;height:44px;border-radius:99px;display:grid;place-items:center;font-weight:700;font-size:15px;padding:0 8px}
+.pill.a{background:var(--ok);color:#fff}.pill.b{background:var(--line)}
+.kind{font-size:15px;color:var(--mute);font-weight:600;margin:26px 0 12px}
+.q{font-size:clamp(22px,5.6vw,28px);line-height:1.3;margin:4px 0 0;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:13px;padding:4px 12px;border-radius:99px;background:var(--blue2);color:var(--blue);font-weight:600}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;border-radius:18px;background:#fff;border:2px solid var(--line);font-size:17px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .n{width:28px;height:28px;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .n{background:var(--ok);color:#fff}
+.opt.ko{border-color:var(--ko);background:var(--kobg)}.opt.ko .n{background:var(--ko);color:#fff}
+.opt:disabled{cursor:default}
+.link{color:var(--blue);font-weight:600;padding:12px 4px}
+.fb{border-radius:18px;padding:16px 18px;margin-top:14px;font-size:16px}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.ko{background:var(--kobg);color:var(--ko)}
+.fb b{display:block;font-size:17px;margin-bottom:4px}
+.fb .ans{color:var(--ink);font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
+.sum{display:grid;gap:8px;margin:18px 0}
+.sum div{background:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.sum em{font-style:normal;font-weight:600;color:var(--ok);flex:none}
+.sum em.mid{color:var(--blue)}
+.big{font-size:56px;line-height:1;margin-bottom:10px}
+/* Fenêtre de confirmation */
+.dlg{position:fixed;inset:0;background:rgba(19,35,58,.4);display:grid;place-items:center;padding:20px;z-index:9}
+.dlg .box{max-width:380px;width:100%}
+.dlg .acts{justify-content:flex-end}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+// ---------- Données ----------
+const KEY='mes-cartes-v1';
+let S={lists:[],last:null};
+const uid=()=>Math.random().toString(36).slice(2,10);
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!S.lists.length&&!S.seeded){
+  const ex=[["saving up","mettre de l'argent de côté, économiser"],["to give up","abandonner, arrêter"],["to set up","installer, mettre en place"],["to show up","arriver, se présenter"],["to look forward to","avoir hâte de"],["to run out of","ne plus avoir de, manquer de"],["to get along with","bien s'entendre avec"],["to figure out","comprendre, trouver la solution"]];
+  S.lists.push({id:uid(),title:"Exemple (à supprimer)",cards:ex.map(([t,d])=>({id:uid(),t,d,s:0}))});
+  S.seeded=true;S.last=S.lists[0].id;save();
+}
+const L=id=>S.lists.find(l=>l.id===id);
+const learned=l=>l.cards.filter(c=>c.s>=2).length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const plural=(n,w)=>n+' '+w+(n>1?'s':'');
+
+// ---------- Icônes ----------
+const I={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="2.5"/><path d="M8 3h10.5A2.5 2.5 0 0 1 21 5.5V16" stroke-linecap="round"/></svg>',
+ learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+ left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+ right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+ shuf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 20L20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/></svg>',
+ swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+};
+
+const app=document.getElementById('app');
+let keyHandler=null;
+const show=(html,onKey)=>{app.innerHTML=html;app.firstElementChild?.classList.add('pop');keyHandler=onKey||null;window.scrollTo(0,0)};
+document.addEventListener('keydown',e=>{if(keyHandler&&!document.querySelector('.dlg'))keyHandler(e)});
+const on=(sel,fn)=>app.querySelectorAll(sel).forEach(el=>el.addEventListener('click',fn));
+
+function confirmBox(text,okLabel,fn){
+  const d=document.createElement('div');d.className='dlg';
+  d.innerHTML=`<div class="box"><p style="font-size:17px">${esc(text)}</p><div class="acts"><button class="btn ghost sm" data-n>Annuler</button><button class="btn sm" data-y style="background:var(--ko)">${esc(okLabel)}</button></div></div>`;
+  document.body.append(d);d.querySelector('[data-n]').focus();
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-n]'))d.remove();if(e.target.closest('[data-y]')){d.remove();fn()}});
+}
+
+// ---------- Accueil ----------
+function home(){
+  const last=L(S.last)||S.lists[0];
+  const listRow=l=>{const n=l.cards.length,p=n?Math.round(learned(l)/n*100):0;return `<button class="row" data-open="${l.id}"><span class="thumb">${I.cards}</span><span style="flex:1"><span class="t">${esc(l.title)}</span><br><span class="mute small">${plural(n,'carte')} · ${p} % appris</span></span></button>`};
+  show(`<div>
+    <div class="bar"><h1>Mes cartes</h1><button class="ic fill" data-new aria-label="Nouvelle liste">${I.plus}</button></div>
+    ${last?`<h2 style="margin-top:10px">Reprends où tu en étais</h2>
+    <div class="box"><p style="font-size:20px;font-weight:600;overflow-wrap:anywhere">${esc(last.title)}</p>
+      <div class="prog" style="margin:22px 0 10px"><b style="width:${last.cards.length?learned(last)/last.cards.length*100:0}%"></b></div>
+      <p class="mute">Cartes apprises : ${learned(last)}/${last.cards.length}</p>
+      <button class="btn" style="margin-top:22px" data-go="${last.id}">Continuer</button></div>
+    <h2>Mes listes</h2>${S.lists.map(listRow).join('')}`
+    :`<div class="empty"><span class="thumb" style="margin:0 auto 14px;width:72px;height:72px;border-radius:20px">${I.cards}</span><p style="font-size:19px;font-weight:600">Aucune liste pour l'instant</p><p class="mute" style="margin:8px 0 22px">Crée ta première liste de cartes.</p></div>`}
+    <button class="btn ghost" style="margin-top:12px" data-new>+ Nouvelle liste</button>
+  </div>`);
+  on('[data-new]',()=>editor(null));
+  on('[data-open]',e=>listView(e.currentTarget.dataset.open));
+  on('[data-go]',e=>learn(e.currentTarget.dataset.go));
+}
+
+// ---------- Une liste ----------
+function listView(id){
+  const l=L(id);if(!l)return home();
+  S.last=id;save();
+  const n=l.cards.length,a=learned(l);
+  show(`<div>
+    <div class="bar"><button class="ic" data-back aria-label="Retour">${I.back}</button><button class="ic" data-edit aria-label="Modifier">${I.edit}</button></div>
+    <h1 style="overflow-wrap:anywhere">${esc(l.title)}</h1>
+    <p class="mute" style="margin-top:6px">${plural(n,'carte')} · ${a} apprise${a>1?'s':''}</p>
+    <div class="modes">
+      <button class="mode" data-flash ${n?'':'disabled'}>${I.cards}Cartes</button>
+      <button class="mode" data-learn ${n?'':'disabled'}>${I.learn}Apprendre</button>
+    </div>
+    <div class="box" style="margin-top:18px;padding:16px 18px">
+      <p class="small mute" style="margin-bottom:10px">Dans « Apprendre », la question est en :</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="tog ${l.ask!=='t'?'on':''}" data-ask="d">Français → écrire l'anglais</button>
+        <button class="tog ${l.ask==='t'?'on':''}" data-ask="t">Anglais → écrire le français</button>
+      </div>
+    </div>
+    <h2>Les cartes (${n})</h2>
+    ${n?`<div class="terms">${l.cards.map(c=>`<div class="term"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}</div>`:`<p class="mute">Cette liste est vide. Touche le crayon en haut pour ajouter des cartes.</p>`}
+    ${a?`<button class="btn ghost" style="margin-top:22px" data-reset>Recommencer l'apprentissage à zéro</button>`:''}
+  </div>`);
+  on('[data-back]',home);on('[data-edit]',()=>editor(id));
+  on('[data-flash]',()=>flash(id));on('[data-learn]',()=>learn(id));
+  on('[data-ask]',e=>{l.ask=e.currentTarget.dataset.ask;save();listView(id)});
+  on('[data-reset]',()=>confirmBox("Remettre toutes les cartes de cette liste à « pas encore apprise » ?","Recommencer",()=>{l.cards.forEach(c=>c.s=0);save();listView(id)}));
+}
+
+// ---------- Créer / modifier ----------
+function parseLines(txt){
+  const seps=['\t',' – ',' — ',' - ',' | ',' = ',';'];
+  return txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(line=>{
+    const sep=seps.find(s=>line.includes(s));
+    if(!sep)return null;
+    const i=line.indexOf(sep);
+    return [line.slice(0,i).trim(),line.slice(i+sep.length).trim()];
+  }).filter(p=>p&&p[0]&&p[1]);
+}
+function editor(id){
+  const l=id?L(id):null;
+  let rows=l?l.cards.map(c=>({id:c.id,t:c.t,d:c.d,s:c.s})):[{id:uid(),t:'',d:'',s:0},{id:uid(),t:'',d:'',s:0}];
+  const rowHtml=r=>`<div class="ed" data-r="${r.id}"><input type="text" value="${esc(r.t)}" placeholder="Anglais" aria-label="Mot anglais" data-f="t"><input type="text" value="${esc(r.d)}" placeholder="Français" aria-label="Traduction française" data-f="d"><button class="del" aria-label="Supprimer la carte">${I.trash}</button></div>`;
+  show(`<div style="display:flex;flex-direction:column;min-height:100%">
+    <div class="bar"><button class="ic" data-cancel aria-label="Annuler">${I.x}</button><h1 style="font-size:20px">${l?'Modifier la liste':'Nouvelle liste'}</h1><span style="width:46px"></span></div>
+    <label for="title">Nom de la liste</label>
+    <input type="text" id="title" value="${esc(l?l.title:'')}" placeholder="Ex. : anglais australie">
+    <details ${l?'':'open'}><summary>Coller une liste entière</summary>
+      <p class="hint" style="margin:10px 0">Une carte par ligne : <b>mot anglais</b>, puis un tiret ou une tabulation, puis <b>le français</b>.<br>Exemple : <i>saving up - économiser</i><br>Depuis Quizlet (sur ordinateur) : ouvre ta liste, touche <b>…</b> puis <b>Exporter</b>, copie le texte et colle-le ici.</p>
+      <textarea id="paste" placeholder="saving up - économiser&#10;to give up - abandonner"></textarea>
+      <button class="btn sm" style="margin-top:10px" data-paste>Ajouter ces cartes</button>
+      <p class="hint" id="pmsg" role="status"></p>
+    </details>
+    <h2>Cartes (<span id="cnt">${rows.length}</span>)</h2>
+    <div id="rows">${rows.map(rowHtml).join('')}</div>
+    <button class="btn ghost" data-add>+ Ajouter une carte</button>
+    ${l?`<button class="link" style="color:var(--ko);margin-top:18px" data-delete>Supprimer cette liste</button>`:''}
+    <div style="flex:1"></div>
+    <div class="stick"><button class="btn" data-save>Enregistrer</button><p class="hint" id="emsg" role="status" style="text-align:center"></p></div>
+  </div>`);
+  const box=document.getElementById('rows'),cnt=document.getElementById('cnt');
+  const sync=()=>{rows=[...box.querySelectorAll('.ed')].map(el=>{const old=rows.find(r=>r.id===el.dataset.r)||{s:0};const t=el.querySelector('[data-f=t]').value.trim(),d=el.querySelector('[data-f=d]').value.trim();return {id:el.dataset.r,t,d,s:(old.t===t&&old.d===d)?old.s:0}});cnt.textContent=rows.length};
+  box.addEventListener('click',e=>{const b=e.target.closest('.del');if(b){b.parentElement.remove();sync()}});
+  on('[data-add]',()=>{sync();const r={id:uid(),t:'',d:'',s:0};rows.push(r);box.insertAdjacentHTML('beforeend',rowHtml(r));cnt.textContent=rows.length;box.lastElementChild.querySelector('input').focus()});
+  on('[data-paste]',()=>{
+    const ta=document.getElementById('paste'),msg=document.getElementById('pmsg');
+    const got=parseLines(ta.value);
+    if(!got.length){msg.textContent="Je n'ai trouvé aucune carte. Vérifie qu'il y a un tiret « - » entre l'anglais et le français.";return}
+    sync();rows=rows.filter(r=>r.t||r.d);
+    got.forEach(([t,d])=>rows.push({id:uid(),t,d,s:0}));
+    box.innerHTML=rows.map(rowHtml).join('');cnt.textContent=rows.length;ta.value='';
+    msg.textContent=plural(got.length,'carte')+' ajoutée'+(got.length>1?'s':'')+'. N\'oublie pas « Enregistrer ».';
+  });
+  on('[data-cancel]',()=>l?listView(id):home());
+  on('[data-delete]',()=>confirmBox(`Supprimer « ${l.title} » et toutes ses cartes ?`,"Supprimer",()=>{S.lists=S.lists.filter(x=>x.id!==id);if(S.last===id)S.last=S.lists[0]?.id||null;save();home()}));
+  on('[data-save]',()=>{
+    sync();const title=document.getElementById('title').value.trim();
+    const cards=rows.filter(r=>r.t&&r.d);
+    if(!title){document.getElementById('emsg').textContent='Donne un nom à ta liste.';document.getElementById('title').focus();return}
+    if(l){l.title=title;l.cards=cards;save();listView(id)}
+    else{const nl={id:uid(),title,cards};S.lists.unshift(nl);save();listView(nl.id)}
+  });
+}
+
+// ---------- Mode Cartes ----------
+function flash(id){
+  const l=L(id);let order=l.cards.slice(),i=0,mix=false,frontD=false;
+  const draw=()=>{
+    const c=order[i],front=frontD?c.d:c.t,back=frontD?c.t:c.d;
+    show(`<div style="display:flex;flex-direction:column;flex:1">
+      <div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button><span style="font-weight:600">${i+1} / ${order.length}</span><span style="width:46px"></span></div>
+      <div class="prog" style="height:6px"><b style="width:${(i+1)/order.length*100}%"></b></div>
+      <div class="stage">
+        <div class="flip" id="flip"><div class="fc" id="fc">
+          <div class="face"><small>${frontD?'Français':'Anglais'}</small>${esc(front)}</div>
+          <div class="face back"><small>${frontD?'Anglais':'Français'}</small>${esc(back)}</div>
+        </div></div>
+        <p class="mute small" style="text-align:center">Touche la carte pour la retourner</p>
+        <div class="nav">
+          <button class="ic" data-prev aria-label="Carte précédente" ${i?'':'disabled'}>${I.left}</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+            <button class="tog ${mix?'on':''}" data-mix>${I.shuf}Mélanger</button>
+            <button class="tog ${frontD?'on':''}" data-side>${I.swap}Inverser</button>
+          </div>
+          <button class="ic" data-next aria-label="Carte suivante" ${i<order.length-1?'':'disabled'}>${I.right}</button>
+        </div>
+      </div></div>`,e=>{
+        if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);
+        else if(e.key===' '||e.key==='Enter'){e.preventDefault();turn()}else if(e.key==='Escape')listView(id)});
+    const fc=document.getElementById('fc'),turn=()=>fc.classList.toggle('on');
+    fc.addEventListener('click',turn);
+    let x0=null;const fl=document.getElementById('flip');
+    fl.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+    fl.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){go(dx<0?1:-1)}});
+    on('[data-back]',()=>listView(id));on('[data-prev]',()=>go(-1));on('[data-next]',()=>go(1));
+    on('[data-mix]',()=>{mix=!mix;order=mix?shuffle(l.cards):l.cards.slice();i=0;draw()});
+    on('[data-side]',()=>{frontD=!frontD;draw()});
+  };
+  const go=d=>{const j=i+d;if(j>=0&&j<order.length){i=j;draw()}};
+  draw();
+}
+
+// ---------- Mode Apprendre ----------
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+const variants=s=>[s,...s.split(/[\/,;]/)].map(norm).filter(Boolean);
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+function check(input,answer){
+  const a=norm(input);if(!a)return 'ko';
+  const vs=variants(answer),noTo=v=>v.replace(/^to /,'');
+  if(vs.some(v=>v===a||noTo(v)===noTo(a)))return 'ok';
+  if(vs.some(v=>v.length>=5&&lev(v,a)<=1))return 'almost';
+  return 'ko';
+}
+const ROUND=7;
+function learn(id){
+  const l=L(id);S.last=id;save();
+  const Q=c=>l.ask==='t'?c.t:c.d, A=c=>l.ask==='t'?c.d:c.t;
+  let queue=[],round=[],res={};
+  const start=()=>{
+    const todo=l.cards.filter(c=>c.s<2);
+    if(!todo.length)return done();
+    const pool=[...shuffle(todo.filter(c=>c.s===1)),...shuffle(todo.filter(c=>c.s===0))];
+    round=pool.slice(0,ROUND);queue=round.slice();res={};ask();
+  };
+  const top=()=>{const n=l.cards.length,a=learned(l);return `<div class="bar"><button class="ic" data-back aria-label="Fermer">${I.x}</button>
+    <div class="lp"><span class="pill a">${a}</span><div class="prog"><b style="width:${n?a/n*100:0}%;background:var(--ok)"></b></div><span class="pill b">${n}</span></div></div>`};
+  const keys=e=>{if(e.key==='Escape')listView(id)};
+  const ask=()=>{
+    if(!queue.length)return summary();
+    const c=queue[0];
+    if(c.s===0&&l.cards.length>=2)mcq(c);else write(c);
+  };
+  const after=(c,ok)=>{
+    queue.shift();
+    if(ok){c.s=Math.min(2,c.s+1);res[c.id]=res[c.id]||'ok'}
+    else{res[c.id]='retry';queue.splice(Math.min(queue.length,2+Math.floor(Math.random()*2)),0,c)}
+    save();
+  };
+  const mcq=c=>{
+    const others=shuffle(l.cards.filter(x=>x.id!==c.id&&norm(A(x))!==norm(A(c)))).slice(0,3);
+    const opts=shuffle([c,...others]);let locked=false;
+    show(`<div>${top()}
+      <p class="kind"><span class="tag">Choix multiple</span></p>
+      <p class="q">${esc(Q(c))}</p>
+      <p class="kind">Choisis la bonne réponse</p>
+      <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="n">${k+1}</span><span>${esc(A(o))}</span></button>`).join('')}</div>
+      <div id="fb"></div>
+      <div class="acts" id="acts"><span></span><button class="link" data-idk>Je ne sais pas ?</button></div>
+    </div>`,e=>{keys(e);const k=+e.key-1;if(!locked&&k>=0&&k<opts.length)pick(k);else if(locked&&e.key==='Enter')document.querySelector('[data-next]')?.click()});
+    const btns=[...app.querySelectorAll('.opt')];
+    const pick=k=>{
+      if(locked)return;locked=true;btns.forEach(b=>b.disabled=true);
+      const good=opts.findIndex(o=>o.id===c.id),ok=k===good;
+      btns[good].classList.add('ok');if(k>=0&&!ok)btns[k].classList.add('ko');
+      after(c,ok);
+      if(ok){document.getElementById('fb').innerHTML='<div class="fb ok"><b>Bravo !</b>C\'est la bonne réponse.</div>';document.getElementById('acts').innerHTML='';setTimeout(ask,900)}
+      else{document.getElementById('fb').innerHTML=`<div class="fb ko"><b>${k<0?'Pas grave, la voici :':'Pas tout à fait…'}</b>Bonne réponse : <span class="ans">${esc(A(c))}</span></div>`;
+        document.getElementById('acts').innerHTML='<span></span><button class="btn sm" data-next>Continuer</button>';on('[data-next]',ask);document.querySelector('[data-next]').focus()}
+    };
+    btns.forEach((b,k)=>b.addEventListener('click',()=>pick(k)));
+    on('[data-idk]',()=>pick(-1));on('[data-back]',()=>listView(id));
+  };
+  const write=c=>{
+    let locked=false;
+    show(`<div>${top()}
+      <p class="kind"><span class="tag">À écrire</span></p>
+      <p class="q">${esc(Q(c))}</p>
+      <p class="kind">Écris la réponse en ${l.ask==='t'?'français':'anglais'}</p>
+      <form id="wf" autocomplete="off"><input type="text" id="ans" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse" aria-label="Ta réponse">
+      <div id="fb"></div>
+      <div class="acts" id="acts"><button type="button" class="link" data-idk>Je ne sais pas ?</button><button class="btn sm">Vérifier</button></div></form>
+    </div>`,keys);
+    const inp=document.getElementById('ans');inp.focus();
+    const res2=(kind,val)=>{
+      locked=true;inp.disabled=true;const fb=document.getElementById('fb'),acts=document.getElementById('acts');
+      if(kind==='ok'){after(c,true);fb.innerHTML='<div class="fb ok"><b>Parfait !</b>C\'est juste.</div>';acts.innerHTML='';setTimeout(ask,900);return}
+      if(kind==='almost'){after(c,true);fb.innerHTML=`<div class="fb ok"><b>Presque parfait !</b>On l'écrit : <span class="ans">${esc(A(c))}</span></div>`;acts.innerHTML='<span></span><button type="button" class="btn sm" data-next>Continuer</button>';on('[data-next]',ask);app.querySelector('[data-next]').focus();return}
+      fb.innerHTML=`<div class="fb ko"><b>${val?'Pas encore…':'Pas grave, la voici :'}</b>${val?`Ta réponse : ${esc(val)}<br>`:''}Bonne réponse : <span class="ans">${esc(A(c))}</span></div>`;
+      acts.innerHTML=`${val?'<button type="button" class="link" data-right>J\'avais raison</button>':'<span></span>'}<button type="button" class="btn sm" data-next>Continuer</button>`;
+      on('[data-next]',()=>{after(c,false);ask()});
+      on('[data-right]',()=>{after(c,true);ask()});
+      app.querySelector('[data-next]').focus();
+    };
+    document.getElementById('wf').addEventListener('submit',e=>{e.preventDefault();if(locked)return;const v=inp.value.trim();if(!v){inp.focus();return}res2(check(v,A(c)),v)});
+    on('[data-idk]',()=>{if(!locked)res2('ko','')});on('[data-back]',()=>listView(id));
+  };
+  const summary=()=>{
+    if(l.cards.every(c=>c.s>=2))return done();
+    const a=learned(l),n=l.cards.length;
+    show(`<div style="display:flex;flex-direction:column;flex:1">${top()}
+      <div style="margin-top:20px"><h1>Bien joué !</h1><p class="mute" style="margin-top:8px">Tu as appris ${a} carte${a>1?'s':''} sur ${n}. Voici cette série :</p></div>
+      <div class="sum">${round.map(c=>`<div><span style="overflow-wrap:anywhere">${esc(c.t)}</span>${c.s>=2?'<em>Apprise ✓</em>':'<em class="mid">En cours</em>'}</div>`).join('')}</div>
+      <div style="flex:1"></div>
+      <button class="btn" data-more>Continuer</button>
+      <button class="btn ghost" style="margin-top:10px" data-back>Arrêter pour l'instant</button>
+    </div>`,e=>{keys(e);if(e.key==='Enter')start()});
+    on('[data-more]',start);on('[data-back]',()=>listView(id));
+  };
+  const done=()=>{
+    show(`<div style="display:flex;flex-direction:column;flex:1;justify-content:center;text-align:center;gap:10px">
+      <p class="big">🎉</p><h1>Tout est appris !</h1>
+      <p class="mute">Tu connais les ${plural(l.cards.length,'carte')} de « ${esc(l.title)} ».</p>
+      <button class="btn" style="margin-top:24px" data-again>Recommencer à zéro</button>
+      <button class="btn ghost" data-back>Retour à la liste</button>
+    </div>`,keys);
+    on('[data-again]',()=>{l.cards.forEach(c=>c.s=0);save();start()});on('[data-back]',()=>listView(id));
+  };
+  start();
+}
+
+home();
+}
+</script>
+</body>
+</html>
