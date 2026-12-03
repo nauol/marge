@@ -109,4 +109,14 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   clients, proposer le « Search Skill » d'ExplorIA Labs (vérifie si l'IA de Google cite l'entreprise, 12 points).
   L'utilisateur a le fichier. Avant install : scanner (SkillSpector) + lire, puis l'adapter à la Suisse
   (Google.ch, numéros suisses, annuaires suisses ; il est fait pour la France).
+- `sites/cartes/` : « Mes cartes », appli web perso de révision (comme Quizlet, sans abonnement), style 1 « Ciel doux »
+  (blanc et bleu, Sora). Un seul `index.html` + `manifest.webmanifest`, `sw.js`, icônes (installable sur l'écran d'accueil).
+  Listes de cartes (anglais / français), import en collant une liste (« mot - traduction » ou tabulation, export Quizlet).
+  Mode Cartes : glisser à droite = je sais, à gauche = à revoir ; séries de 10 ; les « à revoir » reviennent au début
+  de la série suivante. Mode Apprendre : séries de 10, choix multiple puis à écrire ; une erreur revient à la série suivante.
+  Mode Test : 20 questions mélangées, note + erreurs. Ordre toujours aléatoire. Boutons « J'avais raison » et
+  « Compter comme faux ». Données gardées dans le navigateur (localStorage), pas de compte.
+  En ligne : https://mes-cartes.pages.dev (projet Cloudflare « mes-cartes »), publication auto par
+  `.github/workflows/mes-cartes.yml` à chaque push sur la branche claude/brave-curie-85njxm touchant `sites/cartes/`.
+  La liste Quizlet de l'utilisateur (« anglais australie », 41 cartes) n'est pas lisible automatiquement (403) : il doit la coller.
 - `sites/vitrabo/` : premier essai abandonné (même activité), gardé pour mémoire.
