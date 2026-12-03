@@ -95,6 +95,33 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .pvfull{position:absolute;right:14px;bottom:14px;width:42px;height:42px}
 .pnav{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:14px}
 .pnav span{min-width:70px;text-align:center;font-weight:600}
+/* Créer / modifier */
+.edit{display:flex;flex-direction:column;flex:1;padding-bottom:20px}
+.etop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 0 12px;background:var(--bg);margin-top:-8px}
+.etitle{flex:1;display:flex;flex-direction:column}
+.etitle input{border:0;background:none;padding:2px 0;font-size:22px;font-weight:600;border-radius:6px}
+.etitle input::placeholder{color:var(--ink);opacity:.55}
+.okbtn{background:var(--blue);color:#fff;width:52px;height:52px}.okbtn:hover{background:#1f68dc}
+.menu{position:relative}
+.dd{position:absolute;right:0;top:50px;background:#fff;border-radius:14px;box-shadow:0 12px 30px -10px rgba(19,35,58,.35);padding:6px;min-width:230px;z-index:5}
+.dd button{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border-radius:10px;color:var(--ko);font-weight:600}
+.dd button:hover{background:var(--kobg)}
+.ecard{background:#fff;border-radius:22px;padding:14px 18px 20px;margin-bottom:14px;box-shadow:0 8px 24px -16px rgba(19,35,58,.35)}
+.ehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.enum{font-weight:700;font-size:18px}
+.ecard .del{width:40px;height:40px;color:var(--mute)}.ecard .del:hover{background:var(--kobg);color:var(--ko)}
+.ecard label{font-weight:600;color:var(--ink);font-size:15px;margin:10px 0 6px}
+.ecard textarea{min-height:0;resize:none;overflow:hidden;background:#f1f5fb;border:2px solid transparent;border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.4}
+.ecard textarea:focus{background:#fff;border-color:var(--blue);outline:0}
+.addpill{position:sticky;bottom:178px;align-self:flex-end;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:99px;background:var(--blue2);color:var(--blue);font-weight:600;font-size:16px;box-shadow:0 8px 20px -10px rgba(47,124,246,.5);margin:4px 0 12px}
+.addpill svg{width:20px;height:20px}
+.ebottom{position:sticky;bottom:0;z-index:2;background:#fff;border-radius:26px 26px 0 0;margin:0 -18px calc(-28px - env(safe-area-inset-bottom));padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -18px rgba(19,35,58,.35)}
+.pastebox{display:flex;align-items:flex-end;gap:8px;border:1.5px solid var(--line);border-radius:26px;padding:6px 6px 6px 16px;margin-bottom:6px}
+.pastebox textarea{border:0;padding:10px 0;min-height:0;max-height:130px;resize:none;background:none;font-size:16px;line-height:1.4;overflow:auto}
+.pastebox textarea:focus{outline:0}
+.pastebox:focus-within{border-color:var(--blue)}
+.sendbtn{background:var(--blue2);color:var(--blue);width:44px;height:44px}
+.ebottom .hint{margin:0 4px 10px}
 /* Progression */
 .stats{display:grid;gap:10px}
 .stat{display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 6px 18px -12px rgba(19,35,58,.35);text-align:left;border:2px solid transparent}
@@ -215,6 +242,8 @@ const I={
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
  full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
 
@@ -329,43 +358,55 @@ function parseLines(txt){
 function editor(id){
   const l=id?L(id):null;
   let rows=l?l.cards.map(c=>({id:c.id,t:c.t,d:c.d,s:c.s})):[{id:uid(),t:'',d:'',s:0},{id:uid(),t:'',d:'',s:0}];
-  const rowHtml=r=>`<div class="ed" data-r="${r.id}"><input type="text" value="${esc(r.t)}" placeholder="Anglais" aria-label="Mot anglais" data-f="t"><input type="text" value="${esc(r.d)}" placeholder="Français" aria-label="Traduction française" data-f="d"><button class="del" aria-label="Supprimer la carte">${I.trash}</button></div>`;
-  show(`<div style="display:flex;flex-direction:column;min-height:100%">
-    <div class="bar"><button class="ic" data-cancel aria-label="Annuler">${I.x}</button><h1 style="font-size:20px">${l?'Modifier la liste':'Nouvelle liste'}</h1><span style="width:46px"></span></div>
-    <label for="title">Nom de la liste</label>
-    <input type="text" id="title" value="${esc(l?l.title:'')}" placeholder="Ex. : anglais australie">
-    <details ${l?'':'open'}><summary>Coller une liste entière</summary>
-      <p class="hint" style="margin:10px 0">Deux façons d'écrire :<br>• une carte par ligne : <i>saving up - économiser</i><br>• ou le mot anglais sur une ligne, le français sur la ligne suivante.<br><b>Depuis Quizlet</b> : sur la page de ta liste, sélectionne les mots du premier au dernier, copie, puis colle ici.</p>
-      <textarea id="paste" placeholder="saving up - économiser&#10;to give up - abandonner"></textarea>
-      <button class="btn sm" style="margin-top:10px" data-paste>Ajouter ces cartes</button>
+  let dirty=false;
+  const cardHtml=(r,i)=>`<div class="ecard" data-r="${r.id}">
+      <div class="ehead"><span class="enum">${i+1}</span><button class="ic del" aria-label="Supprimer la carte ${i+1}">${I.trash}</button></div>
+      <label>Terme</label><textarea rows="1" data-f="t" placeholder="Entre le terme" aria-label="Terme de la carte ${i+1}">${esc(r.t)}</textarea>
+      <label>Définition</label><textarea rows="1" data-f="d" placeholder="Entre la définition" aria-label="Définition de la carte ${i+1}">${esc(r.d)}</textarea>
+    </div>`;
+  show(`<div class="edit">
+    <div class="etop">
+      <button class="ic" data-cancel aria-label="Fermer">${I.x}</button>
+      <div class="etitle"><input type="text" id="title" value="${esc(l?l.title:'')}" placeholder="Liste sans titre" aria-label="Nom de la liste"><span class="mute small" id="cnt"></span></div>
+      <button class="ic okbtn" data-save aria-label="${l?'Enregistrer':'Créer la liste'}">${I.check}</button>
+      ${l?`<div class="menu"><button class="ic" data-more aria-label="Plus d'options" aria-expanded="false">${I.dots}</button><div class="dd" hidden><button data-delete>${I.trash}Supprimer cette liste</button></div></div>`:''}
+    </div>
+    <div id="rows">${rows.map(cardHtml).join('')}</div>
+    <p class="hint" id="emsg" role="status" style="text-align:center"></p>
+    <button class="addpill" data-add>${I.plus}Ajouter une carte</button>
+    <div class="ebottom">
+      <div class="pastebox"><textarea id="paste" rows="1" placeholder="Colle ta liste ici" aria-label="Coller une liste"></textarea><button class="ic sendbtn" data-paste aria-label="Ajouter les cartes collées">${I.up}</button></div>
       <p class="hint" id="pmsg" role="status"></p>
-    </details>
-    <h2>Cartes (<span id="cnt">${rows.length}</span>)</h2>
-    <div id="rows">${rows.map(rowHtml).join('')}</div>
-    <button class="btn ghost" data-add>+ Ajouter une carte</button>
-    ${l?`<button class="link" style="color:var(--ko);margin-top:18px" data-delete>Supprimer cette liste</button>`:''}
-    <div style="flex:1"></div>
-    <div class="stick"><button class="btn" data-save>Enregistrer</button><p class="hint" id="emsg" role="status" style="text-align:center"></p></div>
+      <button class="btn" data-save>${l?'Enregistrer':'Créer cette liste'}</button>
+    </div>
   </div>`);
   const box=document.getElementById('rows'),cnt=document.getElementById('cnt');
-  const sync=()=>{rows=[...box.querySelectorAll('.ed')].map(el=>{const old=rows.find(r=>r.id===el.dataset.r)||{s:0};const t=el.querySelector('[data-f=t]').value.trim(),d=el.querySelector('[data-f=d]').value.trim();return {id:el.dataset.r,t,d,s:(old.t===t&&old.d===d)?old.s:0}});cnt.textContent=rows.length};
-  box.addEventListener('click',e=>{const b=e.target.closest('.del');if(b){b.parentElement.remove();sync()}});
-  on('[data-add]',()=>{sync();const r={id:uid(),t:'',d:'',s:0};rows.push(r);box.insertAdjacentHTML('beforeend',rowHtml(r));cnt.textContent=rows.length;box.lastElementChild.querySelector('input').focus()});
+  const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+  const count=()=>{const n=[...box.querySelectorAll('.ecard')].filter(c=>c.querySelector('[data-f=t]').value.trim()&&c.querySelector('[data-f=d]').value.trim()).length;cnt.textContent=plural(n,'carte')};
+  const renum=()=>box.querySelectorAll('.ecard').forEach((c,i)=>c.querySelector('.enum').textContent=i+1);
+  const sync=()=>{rows=[...box.querySelectorAll('.ecard')].map(el=>{const old=rows.find(r=>r.id===el.dataset.r)||{s:0};const t=el.querySelector('[data-f=t]').value.trim(),d=el.querySelector('[data-f=d]').value.trim();return {id:el.dataset.r,t,d,s:(old.t===t&&old.d===d)?old.s:0}})};
+  box.querySelectorAll('textarea').forEach(grow);count();
+  app.querySelector('.edit').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);if(e.target.closest('.ecard')||e.target.id==='title'){dirty=true;count()}});
+  box.addEventListener('click',e=>{const b=e.target.closest('.del');if(b){b.closest('.ecard').remove();renum();count();dirty=true}});
+  on('[data-add]',()=>{sync();const r={id:uid(),t:'',d:'',s:0};rows.push(r);box.insertAdjacentHTML('beforeend',cardHtml(r,rows.length-1));const t=box.lastElementChild.querySelector('textarea');t.focus();t.scrollIntoView({block:'center',behavior:'smooth'})});
+  const pa=document.getElementById('paste');
   on('[data-paste]',()=>{
-    const ta=document.getElementById('paste'),msg=document.getElementById('pmsg');
-    const got=parseLines(ta.value);
-    if(!got.length){msg.textContent="Je n'ai trouvé aucune carte. Vérifie qu'il y a un tiret « - » entre l'anglais et le français.";return}
+    const msg=document.getElementById('pmsg'),got=parseLines(pa.value);
+    if(!got.length){msg.textContent=pa.value.trim()?"Je n'ai trouvé aucune carte. Mets le mot et sa traduction sur deux lignes, ou « mot - traduction ».":"Colle d'abord une liste dans la case.";return}
     sync();rows=rows.filter(r=>r.t||r.d);
     got.forEach(([t,d])=>rows.push({id:uid(),t,d,s:0}));
-    box.innerHTML=rows.map(rowHtml).join('');cnt.textContent=rows.length;ta.value='';
-    msg.textContent=plural(got.length,'carte')+' ajoutée'+(got.length>1?'s':'')+'. N\'oublie pas « Enregistrer ».';
+    box.innerHTML=rows.map(cardHtml).join('');box.querySelectorAll('textarea').forEach(grow);
+    pa.value='';grow(pa);dirty=true;count();
+    msg.textContent=plural(got.length,'carte')+' ajoutée'+(got.length>1?'s':'')+'. Vérifie, puis '+(l?'« Enregistrer ».':'« Créer cette liste ».');
   });
-  on('[data-cancel]',()=>l?listView(id):home());
+  const leave=()=>l?listView(id):home();
+  on('[data-cancel]',()=>dirty?confirmBox("Quitter sans enregistrer tes changements ?","Quitter",leave):leave());
+  on('[data-more]',e=>{const p=e.currentTarget.nextElementSibling;p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',String(!p.hidden))});
   on('[data-delete]',()=>confirmBox(`Supprimer « ${l.title} » et toutes ses cartes ?`,"Supprimer",()=>{S.lists=S.lists.filter(x=>x.id!==id);if(S.last===id)S.last=S.lists[0]?.id||null;save();home()}));
   on('[data-save]',()=>{
-    sync();const title=document.getElementById('title').value.trim();
+    sync();const title=document.getElementById('title').value.trim()||'Liste sans titre';
     const cards=rows.filter(r=>r.t&&r.d);
-    if(!title){document.getElementById('emsg').textContent='Donne un nom à ta liste.';document.getElementById('title').focus();return}
+    if(!cards.length){document.getElementById('emsg').textContent='Ajoute au moins une carte avec un terme et une définition.';return}
     if(l){l.title=title;l.cards=cards;save();listView(id)}
     else{const nl={id:uid(),title,cards};S.lists.unshift(nl);save();listView(nl.id)}
   });
