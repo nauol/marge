@@ -94,7 +94,7 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .ic.soft{background:#fff;box-shadow:0 4px 14px -8px rgba(19,35,58,.35)}
 @media(min-width:640px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.mode{justify-content:center}}
 .pv{position:relative;margin-top:22px}
-.pvf{height:clamp(220px,40vw,400px)}
+.pvf{height:clamp(220px,40vw,400px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .pvf .face{font-size:clamp(24px,3.4vw,36px)}
 .pvfull{position:absolute;right:14px;bottom:14px;width:42px;height:42px}
 .pnav{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:14px}
@@ -140,9 +140,10 @@ summary{font-weight:600;cursor:pointer;color:var(--blue)}
 .th{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;scroll-margin-top:16px}
 .th h2{margin-bottom:12px}
 /* Glisser */
-.drag{position:relative;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.drag .face{transition:border-color .15s}
-.drag.y .face{border:3px solid var(--ok)}.drag.n .face{border:3px solid var(--ko)}
+.drag{position:relative;height:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;--sw:0}
+.drag .face{border:5px solid transparent;transition:border-color .12s,box-shadow .12s}
+.drag.y .face{border-color:rgba(22,137,92,calc(.35 + var(--sw)*.65));box-shadow:0 0 0 calc(var(--sw)*8px) rgba(22,137,92,.15),0 18px 40px -22px rgba(19,35,58,.4)}
+.drag.n .face{border-color:rgba(201,58,46,calc(.35 + var(--sw)*.65));box-shadow:0 0 0 calc(var(--sw)*8px) rgba(201,58,46,.15),0 18px 40px -22px rgba(19,35,58,.4)}
 .stamp{position:absolute;top:18px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:15px;opacity:0;transition:opacity .15s;pointer-events:none}
 .s-yes{right:18px;background:var(--okbg);color:var(--ok)}.s-no{left:18px;background:var(--kobg);color:var(--ko)}
 .drag.y .s-yes,.drag.n .s-no{opacity:1}
@@ -261,6 +262,27 @@ const I={
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
 
+// Glisser au doigt (et à la souris). move(dx) pendant le geste, end(dx) au lâcher, tap() pour un simple appui.
+function swipe(el,{move,end,tap}){
+  let x0=null,y0=0,dx=0,horiz=null;
+  const start=(x,y)=>{x0=x;y0=y;dx=0;horiz=null;el.style.transition='none'};
+  const mv=(x,y,e)=>{if(x0===null)return;dx=x-x0;const dy=y-y0;
+    if(horiz===null&&(Math.abs(dx)>8||Math.abs(dy)>8))horiz=Math.abs(dx)>=Math.abs(dy);
+    if(horiz){if(e.cancelable)e.preventDefault();move(dx)}};
+  const up=()=>{if(x0===null)return;x0=null;if(!horiz){if(Math.abs(dx)<8)tap();return}end(dx)};
+  el.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  el.addEventListener('touchmove',e=>mv(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
+  el.addEventListener('touchend',e=>{if(x0!==null&&e.cancelable)e.preventDefault();up()});
+  el.addEventListener('touchcancel',()=>{if(x0===null)return;x0=null;end(0)});
+  el.addEventListener('mousedown',e=>{start(e.clientX,e.clientY);
+    const mm=ev=>mv(ev.clientX,ev.clientY,ev),mu=()=>{removeEventListener('mousemove',mm);removeEventListener('mouseup',mu);up()};
+    addEventListener('mousemove',mm);addEventListener('mouseup',mu)});
+}
+// Petit « tu-du » aigu et très léger quand c'est réussi.
+let actx=null;
+function ding(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  const t=actx.currentTime+.01;[[1318.5,0],[1760,.09]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.05,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.13);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.15)})}catch(e){}}
 const app=document.getElementById('app');
 let keyHandler=null;
 const show=(html,onKey,wide)=>{app.classList.toggle('wide',!!wide);app.innerHTML=html;app.firstElementChild?.classList.add('pop');keyHandler=onKey||null;window.scrollTo(0,0)};
@@ -335,7 +357,11 @@ function listView(id,filter){
   on('[data-back]',home);on('[data-edit]',()=>editor(id));on('[data-new]',()=>editor(null));
   if(n){let pi=0;const pfc=document.getElementById('pfc');
     const pd=()=>{const c=l.cards[pi];pfc.classList.remove('on');document.getElementById('pf1').innerHTML='<small>Anglais</small>'+esc(c.t);document.getElementById('pf2').innerHTML='<small>Français</small>'+esc(c.d);document.getElementById('pcount').textContent=(pi+1)+' / '+n};
-    pfc.addEventListener('click',()=>pfc.classList.toggle('on'));
+    const pv=app.querySelector('.pvf');
+    const go=d=>{pv.style.transition='transform .2s ease-in,opacity .2s';pv.style.transform=`translateX(${d>0?'-':''}60%)`;pv.style.opacity='0';
+      setTimeout(()=>{pi=(pi+d+n)%n;pd();pv.style.transition='none';pv.style.transform=`translateX(${d>0?'':'-'}40%)`;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{pv.style.transition='transform .22s ease-out,opacity .22s';pv.style.transform='';pv.style.opacity='1'}))},200)};
+    swipe(pv,{move:dx=>{pv.style.transform=`translateX(${dx}px)`},end:dx=>{if(Math.abs(dx)>60)go(dx<0?1:-1);else{pv.style.transition='transform .2s';pv.style.transform=''}},tap:()=>pfc.classList.toggle('on')});
     on('[data-pp]',()=>{pi=(pi-1+n)%n;pd()});on('[data-pn]',()=>{pi=(pi+1)%n;pd()});pd();}
   on('[data-flash]',()=>flash(id));on('[data-learn]',()=>learn(id));on('[data-test]',()=>test(id));
   on('[data-ask]',e=>{l.ask=e.currentTarget.dataset.ask;save();listView(id,filter)});
@@ -465,14 +491,10 @@ function flash(id){
         else if(e.key===' '||e.key==='Enter'){e.preventDefault();turn()}else if(e.key==='Escape')listView(id)});
     const fc=document.getElementById('fc'),dr=document.getElementById('drag');
     const turn=()=>fc.classList.toggle('on');
-    let x0=null,dx=0;
-    dr.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;dr.setPointerCapture(e.pointerId);dr.style.transition='none'});
-    dr.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;dr.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;dr.classList.toggle('y',dx>40);dr.classList.toggle('n',dx<-40)});
-    const end=()=>{if(x0===null)return;x0=null;
-      if(Math.abs(dx)<6){dr.style.transform='';turn();return}
-      if(Math.abs(dx)>90)return decide(dx>0);
-      dr.style.transition='transform .25s';dr.style.transform='';dr.classList.remove('y','n')};
-    dr.addEventListener('pointerup',end);dr.addEventListener('pointercancel',end);
+    swipe(dr,{
+      move:dx=>{dr.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;dr.style.setProperty('--sw',Math.min(1,Math.abs(dx)/90).toFixed(2));dr.classList.toggle('y',dx>4);dr.classList.toggle('n',dx<-4)},
+      end:dx=>{if(Math.abs(dx)>80)return decide(dx>0);dr.style.transition='transform .25s';dr.style.transform='';dr.classList.remove('y','n')},
+      tap:turn});
     on('[data-back]',()=>listView(id));on('[data-yes]',()=>decide(true));on('[data-no]',()=>decide(false));
     on('[data-undo]',undo);on('[data-side]',()=>{frontD=!frontD;draw()});
   };
@@ -483,8 +505,12 @@ function flash(id){
     if(ok){c.k=1;c.fm=0}else c.fm=1;
     save();
     const dr=document.getElementById('drag');
-    if(dr){dr.classList.toggle('y',ok);dr.classList.toggle('n',!ok);dr.style.transition='transform .3s ease-in';dr.style.transform=`translateX(${ok?'':'-'}130vw) rotate(${ok?'':'-'}22deg)`}
-    setTimeout(()=>{busy=false;i++;draw()},260);
+    const fly=()=>{if(!dr)return;dr.style.transition='transform .35s ease-in';dr.style.transform=`translateX(${ok?'':'-'}130vw) rotate(${ok?'':'-'}22deg)`};
+    const wasDragged=dr&&dr.style.transform;
+    if(dr){dr.classList.toggle('y',ok);dr.classList.toggle('n',!ok);dr.style.setProperty('--sw',1)}
+    // Le bord reste rouge ou vert un court instant, puis la carte s'en va.
+    setTimeout(fly,wasDragged?60:220);
+    setTimeout(()=>{busy=false;i++;draw()},wasDragged?400:560);
   };
   const undo=()=>{const h=hist.pop();if(!h)return;h.c.k=h.k;h.c.fm=h.fm;save();i--;draw()};
   const sum=()=>{
@@ -550,7 +576,7 @@ function question(l,c,type,head,done,close){
       if(locked)return;locked=true;btns.forEach(b=>b.disabled=true);
       const good=opts.findIndex(o=>o.id===c.id),ok=k===good;
       btns[good].classList.add('ok');if(k>=0&&!ok)btns[k].classList.add('ko');
-      if(ok){document.getElementById('fb').innerHTML='<div class="fb ok"><b>Bravo !</b>C\'est la bonne réponse.</div>';document.getElementById('acts').innerHTML='';setTimeout(()=>done(true),900)}
+      if(ok){ding();document.getElementById('fb').innerHTML='<div class="fb ok"><b>Bravo !</b>C\'est la bonne réponse.</div>';document.getElementById('acts').innerHTML='';setTimeout(()=>done(true),900)}
       else{document.getElementById('fb').innerHTML=`<div class="fb ko"><b>${k<0?'Pas grave, la voici :':'Pas tout à fait…'}</b>Bonne réponse : <span class="ans">${esc(A)}</span></div>`;
         document.getElementById('acts').innerHTML='<span></span><button class="btn sm" data-next>Continuer</button>';on('[data-next]',()=>done(false));app.querySelector('[data-next]').focus()}
     };
@@ -570,7 +596,7 @@ function question(l,c,type,head,done,close){
   const inp=document.getElementById('ans');inp.focus();
   const res=(kind,val)=>{
     locked=true;inp.disabled=true;const fb=document.getElementById('fb'),acts=document.getElementById('acts');
-    if(kind==='ok'||kind==='almost'){
+    if(kind==='ok'||kind==='almost'){ding();
       fb.innerHTML=kind==='ok'?`<div class="fb ok"><b>Parfait !</b>Bonne réponse : <span class="ans">${esc(A)}</span></div>`:`<div class="fb ok"><b>Presque parfait !</b>Ta réponse : ${esc(val)}<br>On l'écrit : <span class="ans">${esc(A)}</span></div>`;
       acts.innerHTML='<button type="button" class="link" style="color:var(--ko)" data-wrong>Compter comme faux</button><button type="button" class="btn sm" data-next>Continuer</button>';
       on('[data-next]',()=>done(true));on('[data-wrong]',()=>done(false));app.querySelector('[data-next]').focus();return}
