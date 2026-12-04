@@ -119,6 +119,7 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   En ligne : https://quizpaslette.pages.dev (projet Cloudflare « quizpaslette » ; l'ancien « mes-cartes » redirige), publication auto par
   `.github/workflows/quizpaslette.yml` à chaque push sur la branche claude/brave-curie-85njxm touchant `sites/quizpaslette/`.
   Liste « anglais australie » intégrée (BUNDLES dans index.html, 39 cartes, texte EXACT de sa liste Quizlet : ne pas corriger les fautes sans demander). Pour ajouter des cartes : les mettre dans BUNDLES et augmenter v.
+  Liste « Indirect Speech Verb » intégrée aussi (BUNDLES, 16 verbes du tableau de son cours : terme = verbe + structure, définition en français, exemple en anglais ; format [t,d,e]).
   Langue de l'interface FR/EN et compte Google : bouton rouage ⚙ en haut de l'accueil (toujours un rouage, jamais la photo Google ; pastille de synchro si connecté) qui ouvre un panneau en bas (proposition A) (T('fr','en') dans le code, gardée dans localStorage « qpl-lang »).
   Champ « Exemple » facultatif par carte (c.e), affiché sous la définition (liste, dos de la carte, correction, bilans).
   Connexion Google (facultative) + synchro : Firebase, projet « quizpaslette » (forfait gratuit Spark), SDK chargé depuis gstatic
