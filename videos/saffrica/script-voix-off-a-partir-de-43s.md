@@ -14,8 +14,9 @@ Le temps indique quand la phrase commence dans la vidéo finale.
 | 1:24 | Vous n'avez pas de réseau ? Pas grave. Gardez la photo et vérifiez-la plus tard. |
 | 1:29 | **Étape 3. Observation.** |
 | 1:30 | Notez où vous l'avez vu. |
-| 1:36 | Votre observation rejoindra ensuite la carte partagée par la communauté. Cette carte est anonyme. |
-| 1:43 | Il est aussi possible d'ajouter une observation depuis l'accueil, en cliquant sur « Observation », puis ajouter une photo. |
+| 1:36 | Votre observation rejoindra ensuite la carte partagée par la communauté. |
+| 1:40 | Les observations partagées y sont anonymisées. |
+| 1:44 | Il est aussi possible d'ajouter une observation depuis l'accueil, en cliquant sur « Observation », puis ajouter une photo. |
 | 1:51 | **La clé d'activation.** |
 | 1:53 | Afin d'accéder à la carte et aux observations partagées par la communauté, une clé d'activation est nécessaire. |
 | 2:05 | C'est une règle de sécurité mise en place contre le braconnage. |
@@ -39,7 +40,7 @@ l'intelligence artificielle le reconnaîtra en quelques secondes. Vous n'avez pa
 Gardez la photo et vérifiez-la plus tard.
 
 Étape 3. Observation. Notez où vous l'avez vu. Votre observation rejoindra ensuite la carte partagée par
-la communauté. Cette carte est anonyme. Il est aussi possible d'ajouter une observation depuis l'accueil,
+la communauté. Les observations partagées y sont anonymisées. Il est aussi possible d'ajouter une observation depuis l'accueil,
 en cliquant sur « Observation », puis ajouter une photo.
 
 La clé d'activation. Afin d'accéder à la carte et aux observations partagées par la communauté, une clé
