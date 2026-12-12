@@ -116,6 +116,21 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   Search Console : validé (fichier google*.html), sitemap.xml et robots.txt en ligne. SEO : titre, description, données structurées.
   À FAIRE : fiche Google Business créée mais NON vérifiée ; l'utilisateur doit faire la vidéo de vérification une fois à Genève
   avec son matériel (« Submit a Business Video »). Adresse à masquer (zone desservie : Genève). Ne pas utiliser la vérification par e-mail @horclean.pages.dev (impossible).
+  À FAIRE (démarches légales, à vérifier avant/au lancement ; quand l'utilisateur demande « les points légaux »,
+  reprendre cette liste, expliquer simplement et l'aider point par point, sans conseil juridique définitif) :
+  1. Droit de travailler comme indépendant selon son permis de séjour (si pas suisse / pas de permis C).
+  2. S'annoncer comme indépendant à la caisse AVS (CCGC, Genève) au démarrage réel de l'activité ; cotisations
+     sur le bénéfice (acomptes), cotisation minimale si activité principale ; dispense possible si petite
+     activité accessoire. Pas avant le retour à Genève.
+  3. Registre du commerce : obligatoire seulement au-delà de 100 000 CHF de chiffre d'affaires/an (idem TVA).
+     En dessous : entreprise individuelle, mettre son nom à côté de « Horclean » (contrats, factures).
+  4. Impôts : déclarer les revenus de l'activité chaque année.
+  5. Assurance responsabilité civile professionnelle (très conseillée : vitrine abîmée, accident).
+  6. Autorisation éventuelle pour travailler depuis le trottoir / domaine public à Genève et Carouge (demander
+     à la Ville / au canton).
+  7. Conditions d'abonnement à écrire : durée, renouvellement, résiliation, paiement (pas encore définies).
+  8. Protection des données (nLPD) : mention « Confidentialité » déjà en ligne ; à relire si l'activité grandit.
+  Sources officielles : EasyGov.swiss, CCGC (caisse AVS de Genève), Guichet PME / Fondation d'aide aux entreprises (FAE).
   PLUS TARD (pas maintenant) : quand la fiche Google Business sera vérifiée et qu'il y aura quelques avis
   clients, proposer le « Search Skill » d'ExplorIA Labs (vérifie si l'IA de Google cite l'entreprise, 12 points).
   L'utilisateur a le fichier. Avant install : scanner (SkillSpector) + lire, puis l'adapter à la Suisse
