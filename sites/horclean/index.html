@@ -308,6 +308,7 @@ form.addEventListener("submit", async e => {
   } catch { status.textContent = "L’envoi n’a pas marché. Vérifiez votre connexion et réessayez."; }
 });
 
+
 /* ---------- le chiffon qui essuie la vitre ---------- */
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // pas de petit balancement d'attente dans ce cas
@@ -320,6 +321,7 @@ form.addEventListener("submit", async e => {
     <path d="M18 84 C38 78 60 90 86 82 C96 79 104 84 108 88" fill="none" stroke="#d6ecff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
     <path d="M14 18 C30 8 58 14 76 8 C92 3 108 10 112 22" fill="none" stroke="#2f78c8" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/></svg>`;
   const S = t => t * t * (3 - 2 * t), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
+  let forced = null;   // quand on clique sur un lien : l'animation se joue sur place, sans défiler
   const WIPE_END = .8;      // part du défilement pour essuyer ; ensuite le chiffon s'en va
   let W = 0, H = 0, dpr = 1, rows = 4, rad = 100, dirt = null;
 
@@ -348,7 +350,8 @@ form.addEventListener("submit", async e => {
   function draw() {
     // la position se lit sur l'élément lui-même : ça marche quel que soit le conteneur qui défile
     const box = wipe.getBoundingClientRect(), span = box.height - H;
-    const p = span > 0 ? clamp(-box.top / span, 0, 1) : 1;
+    const scrolled = span > 0 ? clamp(-box.top / span, 0, 1) : 1;
+    const p = forced !== null ? Math.max(forced, scrolled) : scrolled;
     const tw = Math.min(1, p / WIPE_END), e = S(clamp((p - WIPE_END) / (1 - WIPE_END), 0, 1));
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, canvas.width, canvas.height);
     // la vitre est entièrement propre quand le chiffon a fini sa dernière ligne : plus aucune trace, même dans les coins
@@ -384,6 +387,31 @@ form.addEventListener("submit", async e => {
     rows = Math.max(3, Math.ceil((H - rad) / (rad * 1.25)) + 1);   // assez de lignes pour que les passages se chevauchent
     dirt = makeDirt(); draw();
   }
+  // clic sur un lien vers le bas : on joue le nettoyage sur place, puis on va à la cible
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || forced !== null) return;
+    const id = a.getAttribute("href").slice(1), target = id && document.getElementById(id);
+    if (!target || target === wipe || wipe.contains(target)) return;
+    const box = wipe.getBoundingClientRect(), span = box.height - H;
+    const start = span > 0 ? clamp(-box.top / span, 0, 1) : 1;
+    if (start >= .999) return;                       // vitre déjà propre : lien normal
+    e.preventDefault();
+    const dur = 2800 * (1 - start), t0 = performance.now();
+    const play = now => {
+      forced = start + (1 - start) * Math.min(1, (now - t0) / dur);
+      draw();
+      if (forced < 1) return requestAnimationFrame(play);
+      setTimeout(() => {
+        const root = document.documentElement, old = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        target.scrollIntoView({ block: "start" });
+        root.style.scrollBehavior = old;
+        forced = null; draw();
+      }, 250);
+    };
+    requestAnimationFrame(play);
+  });
   // une boucle légère : elle redessine quand la page a bougé (ou pendant l'attente), seulement si l'accueil est à l'écran
   let last = null;
   (function tick() {
