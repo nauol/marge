@@ -19,14 +19,14 @@ Le temps indique quand la phrase commence dans la vidéo finale.
 | 1:44 | Il est aussi possible d'ajouter une observation depuis l'accueil, en cliquant sur « Observation », puis ajouter une photo. |
 | 1:51 | **La clé d'activation.** |
 | 1:53 | Afin d'accéder à la carte et aux observations partagées par la communauté, une clé d'activation est nécessaire. |
-| 2:05 | C'est une règle de sécurité mise en place contre le braconnage. |
-| 2:13 | Une clé d'activation ne marche que pour un seul compte. |
-| 2:21 | Et elle n'est valable que pour une durée fixée. |
-| 2:26 | Une fois expirée, seule la carte se ferme. Vos fiches, vos animaux vus et votre compte restent. |
-| 2:33 | **Étape 4. Mes animaux.** |
-| 2:35 | Dans « Mes animaux », cochez chaque animal que vous avez vu. |
-| 2:40 | Votre titre changera en fonction du nombre d'animaux observés. |
-| 2:46 | Votre collection est personnelle et stockée dans votre compte. |
+| 2:02 | C'est une règle de sécurité mise en place contre le braconnage. |
+| 2:07 | Une clé d'activation ne marche que pour un seul compte. |
+| 2:15 | Et elle n'est valable que pour une durée fixée. |
+| 2:21 | Une fois expirée, seule la carte se ferme. Vos fiches, vos animaux vus et votre compte restent. |
+| 2:27 | **Étape 4. Mes animaux.** |
+| 2:29 | Dans « Mes animaux », cochez chaque animal que vous avez vu. |
+| 2:34 | Votre titre changera en fonction du nombre d'animaux observés. |
+| 2:40 | Votre collection est personnelle et stockée dans votre compte. |
 
 ## Texte suivi (les mêmes phrases, sans les temps)
 
