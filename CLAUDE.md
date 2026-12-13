@@ -102,8 +102,10 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
 - `sites/horclean/` : LE site actuel de l'utilisateur (nettoyage de vitrines par abonnement, Genève
   et environs). Une seule page, style « Ciel doux » (blanc et bleu, police Sora), chiffon qui essuie
   la vitre au défilement (geste n° 1 « laveur pro », vitre 100 % propre à la fin). Ne jamais parler
-  de robot ni de la méthode. Prix : Confort (2 passages/mois) 180 CHF/an moyenne, 240 CHF/an grande ;
-  Premium (1 passage/semaine) 335 / 455 CHF/an ; passage unique dès 30 CHF, sur devis.
+  de robot ni de la méthode. Prix NORMAUX : Confort (2 passages/mois) 199 CHF/an moyenne, 259 CHF/an grande ;
+  Premium (1 passage/semaine) 349 / 469 CHF/an (règle de l'utilisateur : ancien prix + 10, arrondi au 9 au-dessus).
+  OFFRE DE LANCEMENT : 1re année aux anciens prix 180 / 240 / 335 / 455 ; abonnement de 2 ans possible :
+  1re année au prix de lancement, 2e année au prix normal. Passage unique dès 30 CHF, sur devis.
   Clic sur un lien vers le bas (bouton, menu) : le chiffon nettoie la vitre SUR PLACE (~2,8 s), puis saut à la cible.
   Panier en haut à droite (badge « 1 ») qui apparaît après un choix et mène à #contact.
   Affiché aussi par mois (arrondi 5 ct) : 15.00 / 20.00 / 27.90 / 37.90. Dire « vitrines », jamais « face extérieure ».
