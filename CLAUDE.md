@@ -118,7 +118,7 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   avec son matériel (« Submit a Business Video »). Adresse à masquer (zone desservie : Genève). Ne pas utiliser la vérification par e-mail @horclean.pages.dev (impossible).
   À FAIRE (démarches légales, à vérifier avant/au lancement ; quand l'utilisateur demande « les points légaux »,
   reprendre cette liste, expliquer simplement et l'aider point par point, sans conseil juridique définitif) :
-  1. Droit de travailler comme indépendant selon son permis de séjour (si pas suisse / pas de permis C).
+  1. (Réglé : l'utilisateur est suisse, pas de question de permis de séjour.)
   2. S'annoncer comme indépendant à la caisse AVS (CCGC, Genève) au démarrage réel de l'activité ; cotisations
      sur le bénéfice (acomptes), cotisation minimale si activité principale ; dispense possible si petite
      activité accessoire. Pas avant le retour à Genève.
