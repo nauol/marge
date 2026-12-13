@@ -109,6 +109,7 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   « Prix normal »), chacun avec son prix par mois en gris dessous (15.00/20.00/27.90/37.90 et 16.60/21.60/29.10/39.10). Passage unique dès 30 CHF, sur devis.
   Clic sur un lien vers le bas (bouton, menu) : le chiffon nettoie la vitre SUR PLACE (~2,8 s), puis saut à la cible.
   Panier en haut à droite (badge « 1 ») qui apparaît après un choix et mène à #contact.
+  Chaque taille : nom sur bandeau bleu clair en haut de la case, taille dans une étiquette blanche (proposition C).
   Prix par mois arrondis à 5 ct. Dire « vitrines », jamais « face extérieure ».
   NOUVEAU : l'utilisateur nettoie maintenant l'intérieur ET l'extérieur des vitrines. DÉCIDÉ : créneau fixe
   convenu une fois à l'inscription (ex. 1er et 3e mardi, 8 h-9 h) + petit message WhatsApp la veille (toujours).
