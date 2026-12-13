@@ -107,10 +107,9 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   Clic sur un lien vers le bas (bouton, menu) : le chiffon nettoie la vitre SUR PLACE (~2,8 s), puis saut à la cible.
   Panier en haut à droite (badge « 1 ») qui apparaît après un choix et mène à #contact.
   Affiché aussi par mois (arrondi 5 ct) : 15.00 / 20.00 / 27.90 / 37.90. Dire « vitrines », jamais « face extérieure ».
-  NOUVEAU : l'utilisateur nettoie maintenant l'intérieur ET l'extérieur des vitrines. L'intérieur demande l'accès
-  au commerce, donc une organisation des passages (proposée : créneau fixe convenu à l'inscription + message
-  WhatsApp la veille ; extérieur possible sans rendez-vous). Pas encore décidé ni écrit sur le site : la phrase
-  « Vous n'avez rien à demander ni à préparer » est à revoir une fois le système choisi.
+  NOUVEAU : l'utilisateur nettoie maintenant l'intérieur ET l'extérieur des vitrines. DÉCIDÉ : créneau fixe
+  convenu une fois à l'inscription (ex. 1er et 3e mardi, 8 h-9 h) + petit message WhatsApp la veille (toujours).
+  Pas encore écrit sur le site : la phrase « Vous n'avez rien à demander ni à préparer » est à revoir.
   Tailles : moyenne = jusqu'à 5 m² de vitres (surface totale), grande = plus de 5 m² ; vérif. au 1er passage.
   `directions.html` et `chiffon.html` sont les pages de propositions.
   En ligne : https://horclean.pages.dev (Cloudflare Pages, projet « horclean », compte 75accf69319d29822753587d540c97c4).
