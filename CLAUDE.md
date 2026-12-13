@@ -104,11 +104,12 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   la vitre au défilement (geste n° 1 « laveur pro », vitre 100 % propre à la fin). Ne jamais parler
   de robot ni de la méthode. Prix NORMAUX : Confort (2 passages/mois) 199 CHF/an moyenne, 259 CHF/an grande ;
   Premium (1 passage/semaine) 349 / 469 CHF/an (règle de l'utilisateur : ancien prix + 10, arrondi au 9 au-dessus).
-  OFFRE DE LANCEMENT : 1re année aux anciens prix 180 / 240 / 335 / 455 ; abonnement de 2 ans possible :
-  1re année au prix de lancement, 2e année au prix normal. Passage unique dès 30 CHF, sur devis.
+  OFFRE DE LANCEMENT (seulement avec engagement 2 ans) : 1re année 180 / 240 / 335 / 455, 2e année prix normal.
+  Abonnement 1 an = prix normal. Affichage : les 2 prix en bleu côte à côte (« 1re année (offre 2 ans) » et
+  « Prix normal »), chacun avec son prix par mois en gris dessous (15.00/20.00/27.90/37.90 et 16.60/21.60/29.10/39.10). Passage unique dès 30 CHF, sur devis.
   Clic sur un lien vers le bas (bouton, menu) : le chiffon nettoie la vitre SUR PLACE (~2,8 s), puis saut à la cible.
   Panier en haut à droite (badge « 1 ») qui apparaît après un choix et mène à #contact.
-  Affiché aussi par mois (arrondi 5 ct) : 15.00 / 20.00 / 27.90 / 37.90. Dire « vitrines », jamais « face extérieure ».
+  Prix par mois arrondis à 5 ct. Dire « vitrines », jamais « face extérieure ».
   NOUVEAU : l'utilisateur nettoie maintenant l'intérieur ET l'extérieur des vitrines. DÉCIDÉ : créneau fixe
   convenu une fois à l'inscription (ex. 1er et 3e mardi, 8 h-9 h) + petit message WhatsApp la veille (toujours).
   Pas encore écrit sur le site : la phrase « Vous n'avez rien à demander ni à préparer » est à revoir.

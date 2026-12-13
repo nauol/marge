@@ -115,8 +115,10 @@ h2 { margin: 0; font-weight: 300; font-size: clamp(32px, 4.4vw, 52px); line-heig
 .sizes-note { margin: 20px 0 0; color: var(--muted); font-size: 15px; }
 .opt .price { font-weight: 600; color: var(--blue); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .opt .price small { font-weight: 400; color: var(--muted); font-size: 14px; }
-.opt .price { display: grid; justify-items: end; gap: 2px; }
-.opt .price em.after { color: var(--ink); opacity: .7; }
+.opt .price { display: flex; gap: 18px; align-items: flex-start; }
+.opt .price .pp { display: grid; justify-items: end; gap: 2px; }
+.opt .price .lbl { font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+@media (max-width: 520px) { .plan { padding: 22px 18px; } .opt { flex-direction: column; align-items: stretch; padding: 14px 16px; } .opt .price { justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; } .opt .price .pp { justify-items: start; min-width: 0; } }
 .offer { margin: 0 0 28px; padding: 16px 20px; border-radius: 20px; background: var(--blue-soft); color: var(--ink); font-size: 15px; line-height: 1.5; }
 .offer b { color: var(--blue); }
 .opt .price em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 13px; }
@@ -199,20 +201,20 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <h2 id="abo-h">Choisissez votre abonnement</h2>
         <p>Je nettoie vos vitrines aussi souvent que vous le souhaitez&nbsp;: deux fois par mois ou chaque semaine. Vous n’avez rien à demander ni à préparer.</p>
       </div>
-      <p class="offer"><b>Offre de lancement :</b> la 1re année au prix réduit ci-dessous. Abonnement de 2 ans possible : 1re année au prix réduit, 2e année au prix normal.</p>
+      <p class="offer"><b>Offre de lancement :</b> en vous engageant pour 2 ans, la 1re année est à prix réduit, puis la 2e année au prix normal. Abonnement d’1 an : prix normal.</p>
       <div class="plans">
         <article class="plan" id="confort" aria-labelledby="confort-h">
           <div><h3 id="confort-h">Confort</h3><p class="freq">Deux passages par mois</p></div>
           <div class="opts">
-            <button class="opt" type="button" aria-pressed="false" data-choice="Confort, vitrine moyenne, 180 CHF la 1re année puis 199 CHF par an"><span class="size">Vitrine moyenne<small>jusqu’à 5 m²</small></span><span class="price"><span>180 CHF <small>/ an</small></span><em>soit 15.00 CHF / mois</em><em class="after">1re année, puis 199 CHF / an</em></span></button>
-            <button class="opt" type="button" aria-pressed="false" data-choice="Confort, grande vitrine, 240 CHF la 1re année puis 259 CHF par an"><span class="size">Grande vitrine<small>plus de 5 m²</small></span><span class="price"><span>240 CHF <small>/ an</small></span><em>soit 20.00 CHF / mois</em><em class="after">1re année, puis 259 CHF / an</em></span></button>
+            <button class="opt" type="button" aria-pressed="false" data-choice="Confort, vitrine moyenne, 199 CHF par an (ou 180 CHF la 1re année avec l'offre 2 ans)"><span class="size">Vitrine moyenne<small>jusqu’à 5 m²</small></span><span class="price"><span class="pp"><small class="lbl">1re année (offre 2 ans)</small><span>180 CHF <small>/ an</small></span><em>soit 15.00 CHF / mois</em></span><span class="pp"><small class="lbl">Prix normal</small><span>199 CHF <small>/ an</small></span><em>soit 16.60 CHF / mois</em></span></span></button>
+            <button class="opt" type="button" aria-pressed="false" data-choice="Confort, grande vitrine, 259 CHF par an (ou 240 CHF la 1re année avec l'offre 2 ans)"><span class="size">Grande vitrine<small>plus de 5 m²</small></span><span class="price"><span class="pp"><small class="lbl">1re année (offre 2 ans)</small><span>240 CHF <small>/ an</small></span><em>soit 20.00 CHF / mois</em></span><span class="pp"><small class="lbl">Prix normal</small><span>259 CHF <small>/ an</small></span><em>soit 21.60 CHF / mois</em></span></span></button>
           </div>
         </article>
         <article class="plan plan--premium" id="premium" aria-labelledby="premium-h">
           <div><h3 id="premium-h">Premium</h3><p class="freq">Un passage par semaine</p></div>
           <div class="opts">
-            <button class="opt" type="button" aria-pressed="false" data-choice="Premium, vitrine moyenne, 335 CHF la 1re année puis 349 CHF par an"><span class="size">Vitrine moyenne<small>jusqu’à 5 m²</small></span><span class="price"><span>335 CHF <small>/ an</small></span><em>soit 27.90 CHF / mois</em><em class="after">1re année, puis 349 CHF / an</em></span></button>
-            <button class="opt" type="button" aria-pressed="false" data-choice="Premium, grande vitrine, 455 CHF la 1re année puis 469 CHF par an"><span class="size">Grande vitrine<small>plus de 5 m²</small></span><span class="price"><span>455 CHF <small>/ an</small></span><em>soit 37.90 CHF / mois</em><em class="after">1re année, puis 469 CHF / an</em></span></button>
+            <button class="opt" type="button" aria-pressed="false" data-choice="Premium, vitrine moyenne, 349 CHF par an (ou 335 CHF la 1re année avec l'offre 2 ans)"><span class="size">Vitrine moyenne<small>jusqu’à 5 m²</small></span><span class="price"><span class="pp"><small class="lbl">1re année (offre 2 ans)</small><span>335 CHF <small>/ an</small></span><em>soit 27.90 CHF / mois</em></span><span class="pp"><small class="lbl">Prix normal</small><span>349 CHF <small>/ an</small></span><em>soit 29.10 CHF / mois</em></span></span></button>
+            <button class="opt" type="button" aria-pressed="false" data-choice="Premium, grande vitrine, 469 CHF par an (ou 455 CHF la 1re année avec l'offre 2 ans)"><span class="size">Grande vitrine<small>plus de 5 m²</small></span><span class="price"><span class="pp"><small class="lbl">1re année (offre 2 ans)</small><span>455 CHF <small>/ an</small></span><em>soit 37.90 CHF / mois</em></span><span class="pp"><small class="lbl">Prix normal</small><span>469 CHF <small>/ an</small></span><em>soit 39.10 CHF / mois</em></span></span></button>
           </div>
         </article>
       </div>
