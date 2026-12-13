@@ -118,7 +118,11 @@ h2 { margin: 0; font-weight: 300; font-size: clamp(32px, 4.4vw, 52px); line-heig
 .opt .price { display: flex; gap: 18px; align-items: flex-start; }
 .opt .price .pp { display: grid; justify-items: end; gap: 2px; }
 .opt .price .lbl { font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
-@media (max-width: 520px) { .plan { padding: 22px 18px; } .opt { flex-direction: column; align-items: stretch; padding: 14px 16px; } .opt .price { justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; } .opt .price .pp { justify-items: start; min-width: 0; } }
+/* même présentation partout (celle du téléphone) : le nom, puis les deux prix l'un sous l'autre */
+.opt { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+.opt .price { flex-direction: column; gap: 8px; }
+.opt .price .pp { justify-items: start; min-width: 0; }
+@media (max-width: 520px) { .plan { padding: 22px 18px; } }
 .offer { margin: 0 0 28px; padding: 16px 20px; border-radius: 20px; background: var(--blue-soft); color: var(--ink); font-size: 15px; line-height: 1.5; }
 .offer b { color: var(--blue); }
 .opt .price em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 13px; }
