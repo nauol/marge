@@ -1,4 +1,4 @@
-# Saffrica : script de la voix off, à partir de 43 s (nouvel enregistrement)
+# Saffrica : script de la voix off, à partir de 45 s (nouvel enregistrement)
 
 Le temps indique quand la phrase commence dans la vidéo finale.
 

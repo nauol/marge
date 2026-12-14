@@ -1,4 +1,4 @@
-# Saffrica : script de la voix off, début (0:00 à 0:43)
+# Saffrica : script de la voix off, début (0:00 à 0:45)
 
 Le temps indique quand la phrase commence dans la vidéo finale.
 
