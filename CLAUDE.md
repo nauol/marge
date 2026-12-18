@@ -142,4 +142,7 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   clients, proposer le « Search Skill » d'ExplorIA Labs (vérifie si l'IA de Google cite l'entreprise, 12 points).
   L'utilisateur a le fichier. Avant install : scanner (SkillSpector) + lire, puis l'adapter à la Suisse
   (Google.ch, numéros suisses, annuaires suisses ; il est fait pour la France).
+- `sites/compteur-blackjack/` : appli perso (web app installable, marche hors ligne) pour s'entraîner au comptage
+  de cartes Hi-Lo. En ligne : https://compteur-cartes.pages.dev (projet Cloudflare « compteur-cartes »), publiée
+  par `.github/workflows/compteur-cartes.yml`. Si on modifie un fichier, changer le nom du cache dans `sw.js` (compteur-v1 → v2…).
 - `sites/vitrabo/` : premier essai abandonné (même activité), gardé pour mémoire.

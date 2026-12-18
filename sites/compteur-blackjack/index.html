@@ -5,10 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Compteur de cartes</title>
 <meta name="claude:search" content="Entraînement au comptage de cartes au blackjack avec la méthode Hi-Lo (+1, 0, −1). On choisit le nombre de jeux, on touche la table pour tirer une carte, et un panneau flouté en bas à droite révèle le compte courant et le compte réel quand on appuie dessus. Table de casino verte, cartes blanches dessinées.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0b4a31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Compteur">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+@font-face{font-family:Outfit;src:url(fonts/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;--felt:light-dark(#0f5a3c,#0a3a27);--felt2:light-dark(#0b4a31,#062a1c);--ink:#f3efe4;--dim:#b9d3c4;--gold:#f2c14e;--red:#c8102e;--card:#fffdf7;--cardink:#16181d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -52,9 +58,11 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .count .rc{font-size:40px;font-weight:800;line-height:1.05;color:var(--gold)}
 .count .lbl{font-size:13px;color:var(--dim)}
 .count .tc{font-size:15px}
-.rules{position:fixed;inset:auto 12px calc(110px + env(safe-area-inset-bottom)) 12px;max-width:420px;margin:auto;background:#05261a;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;z-index:5}
+.rules{position:fixed;inset:max(12px,env(safe-area-inset-top)) 12px auto 12px;max-height:calc(100dvh - 140px - env(safe-area-inset-bottom));overflow-y:auto;max-width:420px;margin:auto;background:#05261a;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;z-index:5}
 .rules.open{display:block}
 .rules p{margin:6px 0}
+.rules h2{font-size:17px;margin:14px 0 4px;color:var(--gold)}
+.rules ul{margin:4px 0;padding-inline-start:20px}
 .rules .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:10px 0}
 .rules .g div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 4px}
 .rules .g b{display:block;font-size:22px;color:var(--gold)}
@@ -101,7 +109,15 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
     <div><b>0</b>7 8 9</div>
     <div><b>−1</b>10 V D R A</div>
   </div>
-  <p><strong>Compte réel</strong> = compte ÷ nombre de jeux qui restent. Plus il est haut, plus il reste de grosses cartes (bon pour le joueur).</p>
+  <p>Un jeu entier fait toujours <strong>0</strong> à la fin : 20 cartes à +1, 12 à 0, 20 à −1.</p>
+  <h2>Compte réel</h2>
+  <p>Compte ÷ nombre de jeux qui restent. Exemple : compte +6 et 3 jeux restants → compte réel +2. C'est lui qu'on utilise pour décider.</p>
+  <h2>Que faire ?</h2>
+  <ul>
+    <li><strong>Positif (+2 et plus)</strong> : il reste beaucoup de 10 et d'As. Bon pour le joueur (plus de blackjacks, la banque saute plus souvent) : on mise plus.</li>
+    <li><strong>Autour de 0</strong> : rien de spécial, mise normale.</li>
+    <li><strong>Négatif</strong> : il reste surtout des petites cartes. Bon pour la banque : mise minimum, ou on ne joue pas.</li>
+  </ul>
   <p>Touchez le panneau flouté en bas à droite pour vérifier votre compte.</p>
   <button id="closeRules">Fermer</button>
 </div>
@@ -186,6 +202,7 @@ function start(d){
 setInterval(()=>{try{localStorage.setItem('hilo',JSON.stringify(S))}catch(e){}},2000);
 addEventListener('pagehide',()=>{try{localStorage.setItem('hilo',JSON.stringify(S))}catch(e){}});
 window.claude?.hot?.snapshot(()=>S);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
