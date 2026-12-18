@@ -1,5 +1,5 @@
 // Garde l'application dans le téléphone pour qu'elle marche sans internet.
-const V = 'compteur-v2';
+const V = 'compteur-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/outfit.woff2', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

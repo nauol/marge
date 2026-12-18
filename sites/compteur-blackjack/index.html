@@ -133,7 +133,7 @@ nav button[aria-pressed=true]{background:var(--gold);color:#1d1a10;font-weight:8
 
   <footer>
     <div class="left" id="gleft" hidden>
-      <div class="row" style="align-items:center"><div class="bank" id="bank"></div><button id="help2">Règle</button></div>
+      <div class="row" style="align-items:center"><div class="bank" id="bank"></div><button id="help2">Règle</button><button id="again">Recommencer</button></div>
       <div class="prog" id="gprog"></div>
       <div class="bar"><i id="gbarfill"></i></div>
     </div>
@@ -187,7 +187,7 @@ nav button[aria-pressed=true]{background:var(--gold);color:#1d1a10;font-weight:8
     <li>Blackjack (As + 10 avec les 2 premières cartes) payé 3 pour 2.</li>
     <li>Doubler : on double la mise et on reçoit une seule carte.</li>
     <li>Séparer : avec 2 cartes de même valeur, on fait 2 mains (avec deux As : une seule carte chacun).</li>
-    <li>Les cartes sont remélangées quand il reste environ un quart du paquet, comme au casino.</li>
+    <li>« Recommencer » (touchez 2 fois) remélange tout et remet 1000 jetons. Les cartes sont aussi remélangées quand il reste environ un quart du paquet, comme au casino.</li>
     <li>Jetons fictifs : on commence avec 1000.</li>
   </ul>
   <button id="closeRules">Fermer</button>
@@ -263,6 +263,13 @@ $('decks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('stage').addEventListener('click',next);
 $('stage').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();next()}});
 $('count').addEventListener('click',()=>{S.show=!S.show;render(false)});
+let sure=0;
+$('again').addEventListener('click',()=>{
+  if(G.busy)return;
+  if(!sure){sure=setTimeout(()=>{sure=0;$('again').textContent='Recommencer'},3000);$('again').textContent='Sûr ?';return}
+  clearTimeout(sure);sure=0;$('again').textContent='Recommencer';
+  newGame(G.decks);G.msg='Tout est remélangé. Choisissez votre mise';renderGame();
+});
 $('help2').addEventListener('click',()=>$('rules').classList.toggle('open'));
 $('mTrain').addEventListener('click',()=>{mode='train';render(false)});
 $('mGame').addEventListener('click',()=>{mode='game';render(false)});

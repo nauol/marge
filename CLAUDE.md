@@ -144,6 +144,6 @@ l'en-tête (taille RIFF = longueur du fichier - 8, en coupant après le bloc VP8
   (Google.ch, numéros suisses, annuaires suisses ; il est fait pour la France).
 - `sites/compteur-blackjack/` : appli perso (web app installable, marche hors ligne) pour s'entraîner au comptage
   de cartes Hi-Lo. 2 modes en bas : « Entraînement » (une carte à la fois) et « Jeu » (vrai blackjack contre la banque,
-  jetons fictifs, tirer/rester/doubler/séparer, banque reste à 17, BJ 3 pour 2, remélange à ~25 % restant). En ligne : https://compteur-cartes.pages.dev (projet Cloudflare « compteur-cartes »), publiée
-  par `.github/workflows/compteur-cartes.yml`. Si on modifie un fichier, changer le nom du cache dans `sw.js` (compteur-v1 → v2…).
+  jetons fictifs, tirer/rester/doubler/séparer, banque reste à 17, BJ 3 pour 2, remélange à ~25 % restant, bouton « Recommencer » à toucher 2 fois). En ligne : https://compteur-cartes.pages.dev (projet Cloudflare « compteur-cartes »), publiée
+  par `.github/workflows/compteur-cartes.yml`. Si on modifie un fichier, changer le nom du cache dans `sw.js` (actuellement compteur-v3).
 - `sites/vitrabo/` : premier essai abandonné (même activité), gardé pour mémoire.
