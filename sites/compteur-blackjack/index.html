@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compteur de cartes</title>
+<meta name="claude:search" content="Entraînement au comptage de cartes au blackjack avec la méthode Hi-Lo (+1, 0, −1). On choisit le nombre de jeux, on touche la table pour tirer une carte, et un panneau flouté en bas à droite révèle le compte courant et le compte réel quand on appuie dessus. Table de casino verte, cartes blanches dessinées.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#0f5a3c,#0a3a27);--felt2:light-dark(#0b4a31,#062a1c);--ink:#f3efe4;--dim:#b9d3c4;--gold:#f2c14e;--red:#c8102e;--card:#fffdf7;--cardink:#16181d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 40%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between}
+h1{font-size:20px;font-weight:800;margin:0;letter-spacing:.2px}
+.decks{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.decks span{color:var(--dim);font-size:14px;margin-inline-end:2px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;background:rgba(255,255,255,.1)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.decks button[aria-pressed=true]{background:var(--gold);color:#1d1a10;font-weight:800}
+.stage{display:grid;place-items:center;position:relative;cursor:pointer;touch-action:manipulation}
+.stack{position:relative;width:min(62vw,300px,42dvh);aspect-ratio:5/7}
+.card{position:absolute;inset:0;background:var(--card);color:var(--cardink);border-radius:7%/5%;box-shadow:0 18px 40px rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.1);font-variant-emoji:text}
+.card.red{color:var(--red)}
+.card .c{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:800;font-size:clamp(22px,8vw,40px)}
+.card .c i{font-style:normal;font-size:.8em;margin-top:2px}
+.card .tl{top:6%;left:7%}.card .br{bottom:6%;right:7%;transform:rotate(180deg)}
+.card .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(70px,28vw,150px);line-height:1}
+.back{position:absolute;inset:0;border-radius:7%/5%;background:repeating-linear-gradient(45deg,#8e1b2a 0 8px,#a8243a 8px 16px);border:6px solid var(--card);box-shadow:0 18px 40px rgba(0,0,0,.35);display:grid;place-items:center;text-align:center;color:#fff;padding:12px}
+.back b{font-size:22px;display:block}
+.back small{font-size:15px;opacity:.9}
+.shadow{position:absolute;inset:0;border-radius:7%/5%;background:var(--card);opacity:.25;transform:translate(6px,6px)}
+.deal{animation:deal .22s ease-out}
+@keyframes deal{from{transform:translateY(-30px) rotate(-6deg) scale(.95);opacity:0}}
+@media(prefers-reduced-motion:reduce){.deal{animation:none}}
+.hint{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:var(--dim);font-size:14px}
+footer{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.left{display:flex;flex-direction:column;gap:8px}
+.left .row{display:flex;gap:8px;flex-wrap:wrap}
+.prog{font-size:14px;color:var(--dim)}
+.bar{height:6px;width:150px;max-width:40vw;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0}
+.count{position:relative;min-width:150px;padding:10px 14px;border-radius:16px;background:rgba(0,0,0,.35);text-align:right;min-height:96px}
+.count .data{transition:filter .2s}
+.count.hidden .data{filter:blur(9px)}
+.count .veil{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:800;color:var(--gold);pointer-events:none}
+.count:not(.hidden) .veil{display:none}
+.count .rc{font-size:40px;font-weight:800;line-height:1.05;color:var(--gold)}
+.count .lbl{font-size:13px;color:var(--dim)}
+.count .tc{font-size:15px}
+.rules{position:fixed;inset:auto 12px calc(110px + env(safe-area-inset-bottom)) 12px;max-width:420px;margin:auto;background:#05261a;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;z-index:5}
+.rules.open{display:block}
+.rules p{margin:6px 0}
+.rules .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:10px 0}
+.rules .g div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 4px}
+.rules .g b{display:block;font-size:22px;color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Compteur de cartes</h1>
+    <div class="decks" id="decks"><span>Nombre de jeux</span></div>
+  </header>
+
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="Tirer la carte suivante">
+    <div class="stack" id="stack"></div>
+    <div class="hint" id="hint">Touchez la table pour tirer une carte</div>
+  </div>
+
+  <footer>
+    <div class="left">
+      <div class="prog" id="prog"></div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="row">
+        <button id="undo" aria-label="Revenir à la carte précédente">Retour</button>
+        <button id="reset">Mélanger</button>
+        <button id="help">Règle</button>
+      </div>
+    </div>
+    <button class="count hidden" id="count" aria-label="Afficher ou cacher le compte">
+      <div class="data">
+        <div class="lbl">Compte</div>
+        <div class="rc" id="rc">0</div>
+        <div class="tc" id="tc">Compte réel 0</div>
+        <div class="lbl" id="last">Dernière carte —</div>
+      </div>
+      <div class="veil">?</div>
+    </button>
+  </footer>
+</div>
+
+<div class="rules" id="rules">
+  <p><strong>Méthode Hi-Lo</strong> : à chaque carte, on ajoute sa valeur au compte.</p>
+  <div class="g">
+    <div><b>+1</b>2 3 4 5 6</div>
+    <div><b>0</b>7 8 9</div>
+    <div><b>−1</b>10 V D R A</div>
+  </div>
+  <p><strong>Compte réel</strong> = compte ÷ nombre de jeux qui restent. Plus il est haut, plus il reste de grosses cartes (bon pour le joueur).</p>
+  <p>Touchez le panneau flouté en bas à droite pour vérifier votre compte.</p>
+  <button id="closeRules">Fermer</button>
+</div>
+
+<script>
+{
+const RANKS=['A','2','3','4','5','6','7','8','9','10','V','D','R'];
+const SUITS=[['♠',0],['♥',1],['♦',1],['♣',0]];
+const DECKS=[1,2,4,6,8];
+const val=r=>['2','3','4','5','6'].includes(r)?1:['7','8','9'].includes(r)?0:-1;
+const $=id=>document.getElementById(id);
+const fmt=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+
+let S;
+
+function shuffle(n){
+  const a=[];
+  for(let d=0;d<n;d++)for(const [s] of SUITS)for(const r of RANKS)a.push(r+'|'+s);
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function newShoe(n){S={decks:n,shoe:shuffle(n),pos:0,show:S?.show??false}}
+
+function cardHTML(c){
+  const [r,s]=c.split('|');
+  const red=SUITS.find(x=>x[0]===s)[1];
+  return `<div class="card deal${red?' red':''}" aria-label="${r} ${s}">
+    <div class="c tl">${r}<i>${s}</i></div>
+    <div class="mid">${s}</div>
+    <div class="c br">${r}<i>${s}</i></div></div>`;
+}
+
+function render(anim){
+  const total=S.shoe.length, done=S.pos, left=total-done;
+  const seen=S.shoe.slice(0,done);
+  const rc=seen.reduce((t,c)=>t+val(c.split('|')[0]),0);
+  const decksLeft=left/52;
+  const tc=decksLeft>0?Math.round(rc/decksLeft*10)/10:0;
+
+  const st=$('stack');
+  if(done===0){
+    st.innerHTML=`<div class="back"><div><b>${S.decks} jeu${S.decks>1?'x':''}</b><small>${total} cartes</small></div></div>`;
+  }else{
+    st.innerHTML=(done>1?'<div class="shadow"></div>':'')+cardHTML(seen[done-1]);
+    if(!anim)st.querySelector('.card').classList.remove('deal');
+  }
+  $('hint').textContent=done===0?'Touchez la table pour tirer une carte':left===0?'Sabot terminé — touchez pour remélanger':'';
+  $('prog').textContent=`Carte ${done} / ${total} · reste ${left}`;
+  $('barfill').style.width=(done/total*100)+'%';
+  $('rc').textContent=fmt(rc);
+  $('tc').textContent='Compte réel '+(tc>0?'+':tc<0?'−':'')+Math.abs(tc).toLocaleString('fr');
+  $('last').textContent=done?`Dernière carte ${fmt(val(seen[done-1].split('|')[0]))}`:'Dernière carte —';
+  $('count').classList.toggle('hidden',!S.show);
+  $('undo').disabled=done===0;
+  $('undo').style.opacity=done===0?.4:1;
+  for(const b of $('decks').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.n===S.decks);
+}
+
+function next(){
+  if(S.pos>=S.shoe.length){newShoe(S.decks);render(false);return}
+  S.pos++;render(true);
+}
+
+$('decks').insertAdjacentHTML('beforeend',DECKS.map(n=>`<button data-n="${n}">${n}</button>`).join(''));
+$('decks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;newShoe(+b.dataset.n);render(false)});
+$('stage').addEventListener('click',next);
+$('stage').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();next()}});
+$('count').addEventListener('click',()=>{S.show=!S.show;render(false)});
+$('undo').addEventListener('click',()=>{if(S.pos>0){S.pos--;render(false)}});
+$('reset').addEventListener('click',()=>{newShoe(S.decks);render(false)});
+$('help').addEventListener('click',()=>$('rules').classList.toggle('open'));
+$('closeRules').addEventListener('click',()=>$('rules').classList.remove('open'));
+
+function start(d){
+  if(d&&Array.isArray(d.shoe)&&d.shoe.length)S=d;
+  else{
+    try{const s=JSON.parse(localStorage.getItem('hilo')||'null');if(s&&s.shoe)S=s}catch(e){}
+    if(!S)newShoe(1);
+  }
+  render(false);
+}
+setInterval(()=>{try{localStorage.setItem('hilo',JSON.stringify(S))}catch(e){}},2000);
+addEventListener('pagehide',()=>{try{localStorage.setItem('hilo',JSON.stringify(S))}catch(e){}});
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
