@@ -80,6 +80,16 @@ Ne pas l'appliquer par défaut. Quand l'utilisateur dit « applique la règle 60
 Montrer la répartition choisie (les 3 couleurs et où elles vont) avant de construire, et la respecter
 sur chaque écran (téléphone compris). Garder un bon contraste texte/fond.
 
+## Images avec Gemini
+
+- Clé Gemini (AI Studio) enregistrée dans l'environnement « création site » (network secret pour
+  generativelanguage.googleapis.com, envoyée en « Authorization: Bearer »). Passer par l'accès compatible OpenAI :
+  `https://generativelanguage.googleapis.com/v1beta/openai/...` avec `Authorization: Bearer proxy-injected`
+  (le proxy remplace par la vraie clé). L'en-tête x-goog-api-key n'est PAS accepté par le formulaire.
+- Modèles image dispo : gemini-2.5-flash-image, gemini-3.1-flash-image(-preview), gemini-3-pro-image…
+  (via /chat/completions ou /images/generations).
+- Décembre 2026 : quota gratuit = 0 pour les images → il faut activer la facturation dans AI Studio.
+
 ## Skills installés
 
 - `design-taste-frontend` (taste-skill) : concevoir des sites qui ne font pas « générés par IA ».
